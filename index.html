@@ -1,4 +1,6 @@
+You’re right. Here’s the complete modified code in one block:
 
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -336,6 +338,25 @@
       background: #1e2e4a;
       color: var(--text-white);
     }
+
+    .s1-banner.critical { color:#fff; background:#b91c1c; border:1px solid #ff6b6b; box-shadow:0 0 18px rgba(239,68,68,.45); animation:criticalBanner 1.15s ease-in-out infinite; }
+    @keyframes criticalBanner { 0%,100%{background:#991b1b;box-shadow:0 0 10px rgba(239,68,68,.35)} 50%{background:#ef4444;box-shadow:0 0 24px rgba(239,68,68,.72)} }
+    #screen1.alert-active { animation:alertEdge 1.8s ease-in-out infinite; }
+    @keyframes alertEdge { 0%,100%{box-shadow:inset 0 0 0 2px rgba(239,68,68,.28)} 50%{box-shadow:inset 0 0 0 3px rgba(239,68,68,.72)} }
+    .s1-action-btns { flex-wrap:wrap; justify-content:flex-end; }
+    .zone-select { min-width:162px; background:#101c33; color:#e2e8f0; border:1px solid #3b4b68; border-radius:3px; padding:9px 10px; font-size:11px; font-weight:700; cursor:pointer; }
+    .zone-select:focus-visible,.btn-strike:focus-visible { outline:2px solid #fca5a5; outline-offset:2px; }
+    .btn-strike { background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border:1px solid #fb7185;padding:10px 12px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:.45px;cursor:pointer;box-shadow:0 0 12px rgba(239,68,68,.42);transition:box-shadow .2s,transform .2s;white-space:nowrap; }
+    .btn-strike:hover { background:linear-gradient(135deg,#b91c1c,#f43f5e);box-shadow:0 0 18px rgba(239,68,68,.7);transform:translateY(-1px); }
+    .viewport-black.alert-active { border-color:rgba(239,68,68,.78);box-shadow:inset 0 0 18px rgba(239,68,68,.12); }
+    .alert-beacon { display:none;position:absolute;left:var(--beacon-x,50%);top:var(--beacon-y,50%);width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);background:#ff1f3d;border:2px solid #fff;box-shadow:0 0 8px 3px rgba(255,31,61,.88),0 0 22px 8px rgba(239,68,68,.55);z-index:5;pointer-events:none; }
+    .alert-beacon.visible { display:block;animation:beaconPulse .9s ease-out infinite; }
+    @keyframes beaconPulse { 0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)} 50%{opacity:.7;transform:translate(-50%,-50%) scale(1.35)} }
+    .comp-card.critical-impact { border-color:#ef4444;background:linear-gradient(145deg,rgba(127,29,29,.42),var(--bg-card));box-shadow:0 0 16px rgba(239,68,68,.25),inset 0 0 14px rgba(239,68,68,.1); }
+    .comp-pct.red { color:#f87171; }.status-pill.critical { background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(248,113,113,.72); }
+    .stress-value.critical { color:#f87171;text-shadow:0 0 12px rgba(239,68,68,.55); }
+    .damage-readout { display:none;margin-top:10px;padding:10px;border:1px solid rgba(239,68,68,.55);border-radius:3px;background:rgba(69,10,10,.42);color:#fecaca;font-size:10px;line-height:1.5; }
+    .damage-readout.visible { display:block; }.damage-readout strong { color:#fff; }.damage-readout .damage-title { color:#f87171;font-size:10px;font-weight:900;letter-spacing:.65px;margin-bottom:4px; }
 
     /* Main Workspace Screen 1 */
     .s1-workspace {
@@ -1077,6 +1098,11 @@
           <button class="btn-dark" onclick="resetScreen1()">
             <span>&#8634;</span> RESET SYSTEM
           </button>
+          <select id="strikeZone" class="zone-select" aria-label="Select bird strike zone">
+            <option value="nose">Nose Radome</option><option value="leftwing">Left Wing / Engine</option>
+            <option value="rightwing">Right Wing / Engine</option><option value="stabilizers">Stabilizers</option>
+          </select>
+          <button class="btn-strike" onclick="simulateBirdStrike()">SIMULATE BIRD STRIKE</button>
         </div>
       </div>
     </section>
@@ -1093,6 +1119,7 @@
             <div class="bracket bl"></div>
             <div class="bracket br"></div>
             <div id="s1Laser" class="scan-laser"></div>
+            <div id="s1StrikeBeacon" class="alert-beacon" aria-label="Bird strike impact location"></div>
             <img id="s1PlaneImg" src="plane_top.png" alt="Airbus A350-900 Wireframe" />
           </div>
           <p id="s1ScannerCaption" class="scanner-caption">Scanner standing by. Press START DIAGNOSTIC SCAN.</p>
@@ -1217,11 +1244,20 @@
       { id: 'fright', name: 'FUSELAGE RIGHT', target: 95.8 },
       { id: 'flaps', name: 'FLAPS', target: 93.2 },
       { id: 'elevators', name: 'ELEVATORS', target: 97.9 },
-      { id: 'stabilizers', name: 'STABILIZERS', target: 91.6 }
+      { id: 'stabilizers', name: 'STABILIZERS', target: 91.6 },
+      { id: 'leftwing', name: 'LEFT WING / ENGINE', target: 96.8 },
+      { id: 'rightwing', name: 'RIGHT WING / ENGINE', target: 96.5 }
     ];
 
     let s1ScanTimer = null;
     let s1Scanning = false;
+    let activeBirdStrike = null;
+    const strikeProfiles = {
+      nose:{label:'Nose Radome',cardId:'nose',health:42,cracks:3,shift:'+4.82 nm',image:'plane_front.png',x:'50%',y:'31%'},
+      leftwing:{label:'Left Wing / Engine',cardId:'leftwing',health:38,cracks:4,shift:'+5.16 nm',image:'plane_top.png',x:'31%',y:'49%'},
+      rightwing:{label:'Right Wing / Engine',cardId:'rightwing',health:41,cracks:3,shift:'+4.67 nm',image:'plane_top.png',x:'69%',y:'49%'},
+      stabilizers:{label:'Stabilizers',cardId:'stabilizers',health:46,cracks:3,shift:'+4.31 nm',image:'plane_top.png',x:'50%',y:'77%'}
+    };
 
     function renderScreen1Standby() {
       const grid = document.getElementById('s1ComponentGrid');
@@ -1241,7 +1277,7 @@
           </div>
           <div class="comp-card-bottom">
             <span id="s1-badge-${comp.id}" class="status-pill">AWAITING SCAN</span>
-            <span class="cracks-text">Cracks: 0 &nbsp;: :</span>
+            <span id="s1-cracks-${comp.id}" class="cracks-text">Cracks: 0</span>
           </div>
         `;
         grid.appendChild(card);
@@ -1253,13 +1289,41 @@
         <div class="overall-label">OVERALL INTEGRITY</div>
         <div id="s1OverallPct" class="overall-value">--%</div>
         <div id="s1OverallSub" class="overall-sub">Waiting for diagnostic scan...</div>
+        <div id="s1DamageReadout" class="damage-readout" aria-live="polite"></div>
       `;
       grid.appendChild(overall);
     }
 
+    function simulateBirdStrike() {
+      const profile = strikeProfiles[document.getElementById('strikeZone').value];
+      if (!profile) return;
+      if (s1ScanTimer) clearInterval(s1ScanTimer);
+      s1ScanTimer = null; s1Scanning = false; activeBirdStrike = profile;
+      const scanBtn = document.getElementById('s1StartBtn'); scanBtn.disabled = false; scanBtn.textContent = 'START DIAGNOSTIC SCAN';
+      document.getElementById('s1Laser').classList.remove('scanning');
+      const banner = document.getElementById('s1StatusBanner'); banner.className = 's1-banner critical';
+      banner.textContent = `CRITICAL ALERT: BIRD STRIKE DETECTED ON ${profile.label.toUpperCase()} — STRUCTURAL INTEGRITY COMPROMISED`;
+      document.getElementById('screen1').classList.add('alert-active');
+      const viewport = document.querySelector('#screen1 .viewport-black'); viewport.classList.add('alert-active');
+      viewport.style.setProperty('--beacon-x',profile.x); viewport.style.setProperty('--beacon-y',profile.y);
+      document.getElementById('s1PlaneImg').src=profile.image; document.getElementById('s1StrikeBeacon').classList.add('visible');
+      const card=document.getElementById(`s1-card-${profile.cardId}`), pct=document.getElementById(`s1-pct-${profile.cardId}`), bar=document.getElementById(`s1-bar-${profile.cardId}`), badge=document.getElementById(`s1-badge-${profile.cardId}`), cracks=document.getElementById(`s1-cracks-${profile.cardId}`);
+      card.className='comp-card critical-impact'; pct.textContent=`${profile.health}%`; pct.className='comp-pct red'; bar.style.width=`${profile.health}%`; bar.style.background='var(--red)'; badge.textContent='CRITICAL IMPACT'; badge.className='status-pill critical'; cracks.textContent=`Cracks: ${profile.cracks}`;
+      const stress=document.getElementById('s1StressVal'); stress.textContent='8.74'; stress.classList.add('critical');
+      const damage=document.getElementById('s1DamageReadout'); damage.innerHTML=`<div class="damage-title">BIRD STRIKE DAMAGE ASSESSMENT</div><div><strong>STRUCK PART:</strong> ${profile.label}</div><div><strong>SEVERITY:</strong> SEVERE — ${100-profile.health}% Localized Structural Loss</div><div><strong>SIMULATED FBG SHIFT:</strong> ${profile.shift}</div><div><strong>MAINTENANCE:</strong> Immediate post-landing ultrasonic &amp; composite inspection required.</div>`; damage.classList.add('visible');
+      document.getElementById('s1OverallPct').textContent='CRITICAL'; document.getElementById('s1OverallPct').classList.remove('ready');
+      document.getElementById('s1OverallSub').textContent='Localized airframe damage — post-landing inspection required';
+      document.getElementById('s1ScannerCaption').textContent=`Impact location highlighted: ${profile.label}. Simulated structural response is active.`;
+    }
+
     function startDiagnosticScan() {
       if (s1Scanning) return;
-      s1Scanning = true;
+      s1Scanning = true; activeBirdStrike=null;
+      document.getElementById('screen1').classList.remove('alert-active');
+      document.querySelector('#screen1 .viewport-black').classList.remove('alert-active');
+      document.getElementById('s1StrikeBeacon').classList.remove('visible');
+      document.getElementById('s1StressVal').classList.remove('critical');
+      document.getElementById('s1DamageReadout').classList.remove('visible');
 
       const btn = document.getElementById('s1StartBtn');
       const caption = document.getElementById('s1ScannerCaption');
@@ -1342,7 +1406,13 @@
 
     function resetScreen1() {
       if (s1ScanTimer) clearInterval(s1ScanTimer);
-      s1Scanning = false;
+      s1ScanTimer=null; s1Scanning=false; activeBirdStrike=null;
+      document.getElementById('screen1').classList.remove('alert-active');
+      const viewport=document.querySelector('#screen1 .viewport-black'); viewport.classList.remove('alert-active');
+      viewport.style.removeProperty('--beacon-x'); viewport.style.removeProperty('--beacon-y');
+      document.getElementById('s1StrikeBeacon').classList.remove('visible');
+      document.getElementById('s1StressVal').classList.remove('critical');
+      document.getElementById('s1DamageReadout').classList.remove('visible');
       document.getElementById('s1Laser').classList.remove('scanning');
       document.getElementById('s1PlaneImg').src = 'plane_top.png';
       document.getElementById('s1PhaseText').textContent = 'Pre-Flight & Taxi';
@@ -1617,5 +1687,4 @@
   </script>
 </body>
 </html>
-
-
+```
