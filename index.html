@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -337,43 +336,307 @@
       color: var(--text-white);
     }
 
-    .s1-banner.critical { color:#fff; background:#b91c1c; border:1px solid #ff6b6b; box-shadow:0 0 18px rgba(239,68,68,.45); animation:criticalBanner 1.15s ease-in-out infinite; display:flex; flex-direction:column; gap:5px; padding:8px 14px; }
-    .s1-alert-title { font-size:inherit; font-weight:900; line-height:1.25; }
-    .s1-alert-telemetry { font-size:10px; font-weight:800; line-height:1.3; letter-spacing:.35px; color:#fff; }
-    .s1-alert-telemetry[hidden] { display:none; }
-    .aircraft-image-wrap { position:relative; width:84%; height:84%; display:flex; align-items:center; justify-content:center; }
-    .aircraft-image-wrap img { display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }
-    .aircraft-image-wrap .alert-beacon { left:var(--beacon-x,50%); top:var(--beacon-y,50%); }
-    @keyframes criticalBanner { 0%,100%{background:#991b1b;box-shadow:0 0 10px rgba(239,68,68,.35)} 50%{background:#ef4444;box-shadow:0 0 24px rgba(239,68,68,.72)} }
-    #screen1.alert-active { animation:alertEdge 1.8s ease-in-out infinite; }
-    @keyframes alertEdge { 0%,100%{box-shadow:inset 0 0 0 2px rgba(239,68,68,.28)} 50%{box-shadow:inset 0 0 0 3px rgba(239,68,68,.72)} }
-    .s1-action-btns { flex-wrap:wrap; justify-content:flex-end; }
-    .zone-select { min-width:162px; background:#101c33; color:#e2e8f0; border:1px solid #3b4b68; border-radius:3px; padding:9px 10px; font-size:11px; font-weight:700; cursor:pointer; }
-    .zone-select:focus-visible,.btn-strike:focus-visible { outline:2px solid #fca5a5; outline-offset:2px; }
-    .btn-strike { background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border:1px solid #fb7185;padding:10px 12px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:.45px;cursor:pointer;box-shadow:0 0 12px rgba(239,68,68,.42);transition:box-shadow .2s,transform .2s;white-space:nowrap; }
-    .btn-strike:hover { background:linear-gradient(135deg,#b91c1c,#f43f5e);box-shadow:0 0 18px rgba(239,68,68,.7);transform:translateY(-1px); }
-    .viewport-black.alert-active { border-color:rgba(239,68,68,.78);box-shadow:inset 0 0 18px rgba(239,68,68,.12); }
-    .alert-beacon { display:none;position:absolute;left:var(--beacon-x,50%);top:var(--beacon-y,50%);width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);background:#ff1f3d;border:2px solid #fff;box-shadow:0 0 8px 3px rgba(255,31,61,.88),0 0 22px 8px rgba(239,68,68,.55);z-index:5;pointer-events:none; }
-    .alert-beacon.visible { display:block;animation:beaconPulse .9s ease-out infinite; }
-    @keyframes beaconPulse { 0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)} 50%{opacity:.7;transform:translate(-50%,-50%) scale(1.35)} }
-    .comp-card.critical-impact { border-color:#ef4444;background:linear-gradient(145deg,rgba(127,29,29,.42),var(--bg-card));box-shadow:0 0 16px rgba(239,68,68,.25),inset 0 0 14px rgba(239,68,68,.1); }
-    .comp-pct.red { color:#f87171; }.status-pill.critical { background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(248,113,113,.72); }
-    .stress-value.critical { color:#f87171;text-shadow:0 0 12px rgba(239,68,68,.55); }
-    .fbg-spectrum { flex:0 0 auto; margin-top:7px; padding:7px 9px; border:1px solid rgba(56,189,248,.32); border-radius:3px; background:linear-gradient(135deg,rgba(8,26,44,.95),rgba(5,15,28,.96)); transition:border-color .25s,box-shadow .25s,background .25s; }
-    .fbg-spectrum-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--cyan-bright); font-size:9px; line-height:1.2; font-weight:900; letter-spacing:.45px; }
-    .fbg-live-indicator { display:inline-flex; align-items:center; gap:4px; color:var(--green-bright); white-space:nowrap; }
-    .fbg-live-indicator i { width:6px; height:6px; border-radius:50%; background:var(--green-bright); box-shadow:0 0 7px var(--green-bright); }
-    .spectrum-track { position:relative; height:13px; margin:6px 1px; overflow:hidden; border:1px solid #17324a; border-radius:2px; background:repeating-linear-gradient(90deg,#07111d 0,#07111d 18px,#0d1d2d 19px,#07111d 20px); }
-    .spectrum-baseline { position:absolute; left:0; right:0; top:7px; height:1px; background:linear-gradient(90deg,transparent,#22c55e 12%,#38bdf8 60%,transparent); box-shadow:0 0 5px rgba(56,189,248,.7); }
-    .spectrum-peak { position:absolute; left:22%; top:1px; width:2px; height:10px; background:#22c55e; box-shadow:0 0 7px #22c55e; transition:left .35s,background .25s,box-shadow .25s; }
-    .fbg-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
-    .fbg-metrics div { min-width:0; display:flex; flex-direction:column; gap:2px; }
-    .fbg-metrics span { overflow:hidden; color:var(--text-dim); font-size:8px; font-weight:800; letter-spacing:.35px; white-space:nowrap; text-overflow:ellipsis; }
-    .fbg-metrics strong { overflow:hidden; color:#a5f3fc; font-family:"Courier New",Courier,monospace; font-size:10px; line-height:1.15; white-space:nowrap; text-overflow:ellipsis; }
-    .fbg-spectrum.impact { border-color:#ef4444; background:linear-gradient(135deg,rgba(69,10,10,.92),rgba(20,10,18,.96)); box-shadow:0 0 13px rgba(239,68,68,.28); }
-    .fbg-spectrum.impact .fbg-spectrum-heading,.fbg-spectrum.impact .fbg-metrics strong { color:#fca5a5; }
-    .fbg-spectrum.impact .fbg-live-indicator { color:#f87171; }
-    .fbg-spectrum.impact .fbg-live-indicator i,.fbg-spectrum.impact .spectrum-peak { background:#ef4444; box-shadow:0 0 9px #ef4444; }
+    .s1-banner.critical {
+      color: #fff;
+      background: #b91c1c;
+      border: 1px solid #ff6b6b;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+      animation: criticalBanner 1.15s ease-in-out infinite;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 14px;
+    }
+
+    .s1-alert-title {
+      font-size: inherit;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .s1-alert-telemetry {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: 0.35px;
+      color: #fff;
+    }
+
+    .s1-alert-telemetry[hidden] {
+      display: none;
+    }
+
+    .aircraft-image-wrap {
+      position: relative;
+      width: 84%;
+      height: 84%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .aircraft-image-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .aircraft-image-wrap .alert-beacon {
+      left: var(--beacon-x, 50%);
+      top: var(--beacon-y, 50%);
+    }
+
+    @keyframes criticalBanner {
+      0%, 100% {
+        background: #991b1b;
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+      }
+      50% {
+        background: #ef4444;
+        box-shadow: 0 0 24px rgba(239, 68, 68, 0.72);
+      }
+    }
+
+    #screen1.alert-active {
+      animation: alertEdge 1.8s ease-in-out infinite;
+    }
+
+    @keyframes alertEdge {
+      0%, 100% {
+        box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.28);
+      }
+      50% {
+        box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.72);
+      }
+    }
+
+    .s1-action-btns {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .zone-select {
+      min-width: 162px;
+      background: #101c33;
+      color: #e2e8f0;
+      border: 1px solid #3b4b68;
+      border-radius: 3px;
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zone-select:focus-visible,
+    .btn-strike:focus-visible {
+      outline: 2px solid #fca5a5;
+      outline-offset: 2px;
+    }
+
+    .btn-strike {
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #fff;
+      border: 1px solid #fb7185;
+      padding: 10px 12px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.42);
+      transition: box-shadow 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-strike:hover {
+      background: linear-gradient(135deg, #b91c1c, #f43f5e);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .viewport-black.alert-active {
+      border-color: rgba(239, 68, 68, 0.78);
+      box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.12);
+    }
+
+    .alert-beacon {
+      display: none;
+      position: absolute;
+      left: var(--beacon-x, 50%);
+      top: var(--beacon-y, 50%);
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #ff1f3d;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px 3px rgba(255, 31, 61, 0.88), 0 0 22px 8px rgba(239, 68, 68, 0.55);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .alert-beacon.visible {
+      display: block;
+      animation: beaconPulse 0.9s ease-out infinite;
+    }
+
+    @keyframes beaconPulse {
+      0%, 100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        opacity: 0.7;
+        transform: translate(-50%, -50%) scale(1.35);
+      }
+    }
+
+    .comp-card.critical-impact {
+      border-color: #ef4444;
+      background: linear-gradient(145deg, rgba(127, 29, 29, 0.42), var(--bg-card));
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.25), inset 0 0 14px rgba(239, 68, 68, 0.1);
+    }
+
+    .comp-pct.red {
+      color: #f87171;
+    }
+
+    .status-pill.critical {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.72);
+    }
+
+    .stress-value.critical {
+      color: #f87171;
+      text-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+    }
+
+    .fbg-spectrum {
+      flex: 0 0 auto;
+      margin-top: 7px;
+      padding: 7px 9px;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 3px;
+      background: linear-gradient(135deg, rgba(8, 26, 44, 0.95), rgba(5, 15, 28, 0.96));
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .fbg-spectrum-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--cyan-bright);
+      font-size: 9px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0.45px;
+    }
+
+    .fbg-live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--green-bright);
+      white-space: nowrap;
+    }
+
+    .fbg-live-indicator i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      box-shadow: 0 0 7px var(--green-bright);
+    }
+
+    .spectrum-track {
+      position: relative;
+      height: 13px;
+      margin: 6px 1px;
+      overflow: hidden;
+      border: 1px solid #17324a;
+      border-radius: 2px;
+      background: repeating-linear-gradient(90deg, #07111d 0, #07111d 18px, #0d1d2d 19px, #07111d 20px);
+    }
+
+    .spectrum-baseline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 7px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #22c55e 12%, #38bdf8 60%, transparent);
+      box-shadow: 0 0 5px rgba(56, 189, 248, 0.7);
+    }
+
+    .spectrum-peak {
+      position: absolute;
+      left: 22%;
+      top: 1px;
+      width: 2px;
+      height: 10px;
+      background: #22c55e;
+      box-shadow: 0 0 7px #22c55e;
+      transition: left 0.35s, background 0.25s, box-shadow 0.25s;
+    }
+
+    .fbg-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .fbg-metrics div {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fbg-metrics span {
+      overflow: hidden;
+      color: var(--text-dim);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .fbg-metrics strong {
+      overflow: hidden;
+      color: #a5f3fc;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .fbg-spectrum.impact {
+      border-color: #ef4444;
+      background: linear-gradient(135deg, rgba(69, 10, 10, 0.92), rgba(20, 10, 18, 0.96));
+      box-shadow: 0 0 13px rgba(239, 68, 68, 0.28);
+    }
+
+    .fbg-spectrum.impact .fbg-spectrum-heading,
+    .fbg-spectrum.impact .fbg-metrics strong {
+      color: #fca5a5;
+    }
+
+    .fbg-spectrum.impact .fbg-live-indicator {
+      color: #f87171;
+    }
+
+    .fbg-spectrum.impact .fbg-live-indicator i,
+    .fbg-spectrum.impact .spectrum-peak {
+      background: #ef4444;
+      box-shadow: 0 0 9px #ef4444;
+    }
 
     /* Main Workspace Screen 1 */
     .s1-workspace {
@@ -1044,61 +1307,254 @@
       background: var(--green-bright);
     }
 
-    html, body { height: 100%; }
+    html, body {
+      height: 100%;
+    }
 
-    body { height: 100vh; min-height: 0; overflow: hidden; }
-    .top-nav { flex: 0 0 auto; }
-    .screen { height: calc(100vh - 42px); min-height: 0; overflow: hidden; }
-    .s1-header, #s1StatusBanner, .s1-control-row { flex: 0 0 auto; }
-    .s1-workspace, .scanner-panel { min-height: 0; }
-    .scanner-panel > div:first-child { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-    #screen1 .viewport-black { height: auto; min-height: 0; flex: 1; }
-    #screen1 .panel-box:last-child { display: flex; flex-direction: column; min-height: 0; padding: 10px 12px; }
-    #screen1 .section-heading { flex: 0 0 auto; margin-bottom: 8px; }
-    .comp-grid-2x4 { flex: 1; min-height: 0; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 7px; }
-    .comp-card { min-height: 0; padding: 8px 10px; }
-    .overall-card { min-height: 0; padding: 8px 10px; gap: 2px; }
-    .damage-readout { margin-top: 3px; padding: 6px 7px; font-size: clamp(8px, 0.72vw, 10px); line-height: 1.25; }
-    .damage-readout .damage-title { margin-bottom: 2px; }
+    body {
+      height: 100vh;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .top-nav {
+      flex: 0 0 auto;
+    }
+
+    .screen {
+      height: calc(100vh - 42px);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .s1-header,
+    #s1StatusBanner,
+    .s1-control-row {
+      flex: 0 0 auto;
+    }
+
+    .s1-workspace,
+    .scanner-panel {
+      min-height: 0;
+    }
+
+    .scanner-panel > div:first-child {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #screen1 .viewport-black {
+      height: auto;
+      min-height: 0;
+      flex: 1;
+    }
+
+    #screen1 .panel-box:last-child {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 10px 12px;
+    }
+
+    #screen1 .section-heading {
+      flex: 0 0 auto;
+      margin-bottom: 8px;
+    }
+
+    .comp-grid-2x4 {
+      flex: 1;
+      min-height: 0;
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .comp-card {
+      min-height: 0;
+      padding: 8px 10px;
+    }
+
+    .overall-card {
+      min-height: 0;
+      padding: 8px 10px;
+      gap: 2px;
+    }
+
+    .damage-readout {
+      margin-top: 3px;
+      padding: 6px 7px;
+      font-size: clamp(8px, 0.72vw, 10px);
+      line-height: 1.25;
+    }
+
+    .damage-readout .damage-title {
+      margin-bottom: 2px;
+    }
 
     @media (max-height: 800px) and (min-width: 701px) {
-      .screen { padding-top: 8px; padding-bottom: 10px; gap: 8px; }
-      .panel-box { padding-top: 9px; padding-bottom: 9px; }
-      .s1-title { font-size: 20px; }
-      .s1-banner { padding-top: 8px; padding-bottom: 8px; font-size: 13px; }
-      .comp-grid-2x4 { grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 5px; }
-      .comp-card, .overall-card { padding: 6px 8px; }
-      .comp-bar-mini { margin: 6px 0; }
+      .screen {
+        padding-top: 8px;
+        padding-bottom: 10px;
+        gap: 8px;
+      }
+
+      .panel-box {
+        padding-top: 9px;
+        padding-bottom: 9px;
+      }
+
+      .s1-title {
+        font-size: 20px;
+      }
+
+      .s1-banner {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        font-size: 13px;
+      }
+
+      .comp-grid-2x4 {
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .comp-card,
+      .overall-card {
+        padding: 6px 8px;
+      }
+
+      .comp-bar-mini {
+        margin: 6px 0;
+      }
     }
 
     @media (min-width: 701px) and (max-width: 980px) {
-      .s1-control-row, .s1-workspace, .s2-workspace, .s2-bottom-row { grid-template-columns: 1fr 1fr; }
-      .s1-action-btns { gap: 6px; }
-      .btn-teal, .btn-dark, .btn-strike { padding: 8px 9px; font-size: 10px; }
-      .zone-select { min-width: 130px; padding: 8px 7px; }
+      .s1-control-row,
+      .s1-workspace,
+      .s2-workspace,
+      .s2-bottom-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .s1-action-btns {
+        gap: 6px;
+      }
+
+      .btn-teal,
+      .btn-dark,
+      .btn-strike {
+        padding: 8px 9px;
+        font-size: 10px;
+      }
+
+      .zone-select {
+        min-width: 130px;
+        padding: 8px 7px;
+      }
     }
 
     @media (max-width: 700px) {
-      html, body { height: auto; }
-      body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
-      .top-nav { position: relative; align-items: flex-start; flex-direction: column; }
-      .nav-buttons { width: 100%; flex-wrap: wrap; }
-      .nav-btn { flex: 1 1 180px; }
-      .screen { height: auto; min-height: calc(100vh - 60px); overflow: visible; padding: 12px; }
-      .s1-header { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-      .s1-title { font-size: 18px; }
-      .s1-control-row, .s1-workspace, .s2-workspace, .s2-bottom-row { grid-template-columns: 1fr; }
-      .s1-stress-card { align-items: flex-start; flex-direction: column; }
-      .s1-action-btns { width: 100%; justify-content: flex-start; }
-      .s1-action-btns > * { flex: 1 1 auto; }
-      .zone-select { min-width: 140px; }
-      #screen1 .viewport-black { height: 300px; min-height: 300px; flex: none; }
-      #screen1 .panel-box:last-child { overflow: visible; }
-      .comp-grid-2x4 { grid-template-rows: none; grid-auto-rows: minmax(78px, auto); flex: none; }
-      .comp-card { min-height: 78px; }
-      .overall-card { min-height: 150px; }
-      .damage-readout { font-size: 10px; line-height: 1.4; }
-      .s2-viewport { height: 260px; }
+      html, body {
+        height: auto;
+      }
+
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .top-nav {
+        position: relative;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-buttons {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .nav-btn {
+        flex: 1 1 180px;
+      }
+
+      .screen {
+        height: auto;
+        min-height: calc(100vh - 60px);
+        overflow: visible;
+        padding: 12px;
+      }
+
+      .s1-header {
+        align-items: flex-start;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .s1-title {
+        font-size: 18px;
+      }
+
+      .s1-control-row,
+      .s1-workspace,
+      .s2-workspace,
+      .s2-bottom-row {
+        grid-template-columns: 1fr;
+      }
+
+      .s1-stress-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .s1-action-btns {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .s1-action-btns > * {
+        flex: 1 1 auto;
+      }
+
+      .zone-select {
+        min-width: 140px;
+      }
+
+      #screen1 .viewport-black {
+        height: 300px;
+        min-height: 300px;
+        flex: none;
+      }
+
+      #screen1 .panel-box:last-child {
+        overflow: visible;
+      }
+
+      .comp-grid-2x4 {
+        grid-template-rows: none;
+        grid-auto-rows: minmax(78px, auto);
+        flex: none;
+      }
+
+      .comp-card {
+        min-height: 78px;
+      }
+
+      .overall-card {
+        min-height: 150px;
+      }
+
+      .damage-readout {
+        font-size: 10px;
+        line-height: 1.4;
+      }
+
+      .s2-viewport {
+        height: 260px;
+      }
     }
 
     @media (max-width: 980px) {
@@ -1176,8 +1632,10 @@
             <span>&#8634;</span> RESET SYSTEM
           </button>
           <select id="strikeZone" class="zone-select" aria-label="Select bird strike zone">
-            <option value="nose">Nose Radome</option><option value="leftwing">Left Wing / Engine</option>
-            <option value="rightwing">Right Wing / Engine</option><option value="stabilizers">Stabilizers</option>
+            <option value="nose">Nose Radome</option>
+            <option value="leftwing">Left Wing / Engine</option>
+            <option value="rightwing">Right Wing / Engine</option>
+            <option value="stabilizers">Stabilizers</option>
           </select>
           <button class="btn-strike" onclick="simulateBirdStrike()">SIMULATE BIRD STRIKE</button>
         </div>
@@ -1322,6 +1780,7 @@
       const formatted = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
       document.getElementById('liveClock').textContent = formatted;
     }
+
     setInterval(updateClock, 1000);
     updateClock();
 
@@ -1339,6 +1798,8 @@
     let s1ScanTimer = null;
     let s1Scanning = false;
     let activeBirdStrike = null;
+    let isBirdStrikeActive = false;
+
     const strikeProfiles = {
       nose: { label: 'Nose Radome', cardId: 'nose', health: 38, cracks: 3, shift: '+4.82 nm', peakG: '8.9 g', strain: '8,740 μɛ', x: '26%', y: '50%' },
       leftwing: { label: 'Left Wing / Engine', cardId: 'fleft', health: 42, cracks: 4, shift: '+5.16 nm', peakG: '9.4 g', strain: '9,210 μɛ', x: '53%', y: '28%' },
@@ -1383,10 +1844,12 @@
     function simulateBirdStrike() {
       const profile = strikeProfiles[document.getElementById('strikeZone').value];
       if (!profile) return;
+
       if (s1ScanTimer) clearInterval(s1ScanTimer);
       s1ScanTimer = null;
       s1Scanning = false;
       activeBirdStrike = profile;
+      isBirdStrikeActive = true;
 
       const scanBtn = document.getElementById('s1StartBtn');
       scanBtn.disabled = false;
@@ -1396,14 +1859,17 @@
       const banner = document.getElementById('s1StatusBanner');
       const alertTitle = document.getElementById('s1AlertTitle');
       const alertTelemetry = document.getElementById('s1AlertTelemetry');
+
       banner.className = 's1-banner critical';
-      alertTitle.textContent = '⚠️ CRITICAL ALERT: BIRD STRIKE DETECTED — ' + profile.label.toUpperCase() + ' | STRUCTURAL INTEGRITY COMPROMISED';
-      alertTelemetry.textContent = 'DAMAGE LEVEL: SEVERE (' + (100 - profile.health) + '% Loss)  •  FBG WAVELENGTH SHIFT: ' + profile.shift + '  •  CRACKS DETECTED: ' + profile.cracks + '  •  ACTION: IMMEDIATE POST-LANDING ULTRASONIC INSPECTION';
+      alertTitle.textContent = '⚠️ CRITICAL ALERT: BIRD STRIKE DETECTED ON ' + profile.label.toUpperCase() + ' — STRUCTURAL INTEGRITY COMPROMISED';
+      alertTelemetry.textContent = 'DAMAGE LEVEL: SEVERE (62% Loss)  |  FBG SHIFT: +5.16 nm  |  CRACKS: 4  |  ACTION: IMMEDIATE POST-LANDING ULTRASONIC INSPECTION';
       alertTelemetry.hidden = false;
+
       document.getElementById('screen1').classList.add('alert-active');
 
       const viewport = document.querySelector('#screen1 .viewport-black');
       viewport.classList.add('alert-active');
+
       const aircraftWrap = document.getElementById('s1AircraftWrap');
       aircraftWrap.style.setProperty('--beacon-x', profile.x);
       aircraftWrap.style.setProperty('--beacon-y', profile.y);
@@ -1414,6 +1880,7 @@
       const bar = document.getElementById('s1-bar-' + profile.cardId);
       const badge = document.getElementById('s1-badge-' + profile.cardId);
       const cracks = document.getElementById('s1-cracks-' + profile.cardId);
+
       card.className = 'comp-card critical-impact';
       pct.textContent = profile.health + '%';
       pct.className = 'comp-pct red';
@@ -1426,6 +1893,7 @@
       const stress = document.getElementById('s1StressVal');
       stress.textContent = '8.74';
       stress.classList.add('critical');
+
       document.getElementById('fbgLiveShift').textContent = profile.shift;
       document.getElementById('fbgPeakG').textContent = profile.peakG;
       document.getElementById('fbgStrain').textContent = profile.strain;
@@ -1440,13 +1908,7 @@
 
     function startDiagnosticScan() {
       if (s1Scanning) return;
-      s1Scanning = true; activeBirdStrike=null;
-      document.getElementById('screen1').classList.remove('alert-active');
-      document.querySelector('#screen1 .viewport-black').classList.remove('alert-active');
-      document.getElementById('s1AircraftWrap').style.removeProperty('--beacon-x');
-      document.getElementById('s1AircraftWrap').style.removeProperty('--beacon-y');
-      document.getElementById('s1StrikeBeacon').classList.remove('visible');
-      document.getElementById('s1StressVal').classList.remove('critical');
+      s1Scanning = true;
 
       const btn = document.getElementById('s1StartBtn');
       const caption = document.getElementById('s1ScannerCaption');
@@ -1461,10 +1923,13 @@
       btn.disabled = true;
       btn.textContent = 'DIAGNOSTIC SCAN IN PROGRESS...';
       laser.classList.add('scanning');
-      banner.className = 's1-banner';
-      document.getElementById('s1AlertTitle').textContent = 'ACTIVE TELEMETRY DIAGNOSTIC SCAN IN PROGRESS';
-      document.getElementById('s1AlertTelemetry').textContent = '';
-      document.getElementById('s1AlertTelemetry').hidden = true;
+
+      if (!isBirdStrikeActive) {
+        banner.className = 's1-banner';
+        document.getElementById('s1AlertTitle').textContent = 'ACTIVE TELEMETRY DIAGNOSTIC SCAN IN PROGRESS';
+        document.getElementById('s1AlertTelemetry').textContent = '';
+        document.getElementById('s1AlertTelemetry').hidden = true;
+      }
 
       const scanStages = [
         { img: 'plane_front.png', phase: 'Takeoff & Climb', time: '00:28', pct: 22, stress: '1.42', msg: 'Scanning forward radome & nose composite bulkhead...', compIdx: 0 },
@@ -1481,16 +1946,20 @@
       function applyComponentResult(idx) {
         const comp = s1Components[idx];
         if (!comp) return;
-        const isMinorStrain = comp.target < 94.0;
+
+        if (isBirdStrikeActive && activeBirdStrike && comp.id === activeBirdStrike.cardId) return;
+
+        const scannedTarget = isBirdStrikeActive ? 96 + ((idx % 3) * 0.8) : comp.target;
+        const isMinorStrain = !isBirdStrikeActive && scannedTarget < 94.0;
         const card = document.getElementById(`s1-card-${comp.id}`);
         const pctEl = document.getElementById(`s1-pct-${comp.id}`);
         const barEl = document.getElementById(`s1-bar-${comp.id}`);
         const badgeEl = document.getElementById(`s1-badge-${comp.id}`);
 
         card.className = `comp-card ${isMinorStrain ? 'scanned-warn' : 'scanned-ok'}`;
-        pctEl.textContent = `${comp.target.toFixed(1)}%`;
+        pctEl.textContent = `${scannedTarget.toFixed(1)}%`;
         pctEl.className = `comp-pct ${isMinorStrain ? 'amber' : 'green'}`;
-        barEl.style.width = `${comp.target}%`;
+        barEl.style.width = `${scannedTarget}%`;
         barEl.style.background = isMinorStrain ? 'var(--amber)' : 'var(--green-bright)';
 
         badgeEl.textContent = isMinorStrain ? 'MINOR STRAIN' : 'OPTIMAL';
@@ -1503,7 +1972,7 @@
         phaseText.textContent = stage.phase;
         timerText.textContent = stage.time;
         progressBar.style.width = `${stage.pct}%`;
-        stressVal.textContent = stage.stress;
+        if (!isBirdStrikeActive) stressVal.textContent = stage.stress;
         caption.textContent = stage.msg;
 
         applyComponentResult(stage.compIdx);
@@ -1516,15 +1985,17 @@
           btn.disabled = false;
           btn.textContent = 'START DIAGNOSTIC SCAN';
 
-          const avg = s1Components.reduce((acc, c) => acc + c.target, 0) / s1Components.length;
-          const overallPct = document.getElementById('s1OverallPct');
-          const overallSub = document.getElementById('s1OverallSub');
-          overallPct.textContent = `${avg.toFixed(1)}%`;
-          overallPct.classList.add('ready');
-          overallSub.textContent = 'Airframe certified airworthy • 0 fractures';
+          if (!isBirdStrikeActive) {
+            const avg = s1Components.reduce((acc, c) => acc + c.target, 0) / s1Components.length;
+            const overallPct = document.getElementById('s1OverallPct');
+            const overallSub = document.getElementById('s1OverallSub');
+            overallPct.textContent = `${avg.toFixed(1)}%`;
+            overallPct.classList.add('ready');
+            overallSub.textContent = 'Airframe certified airworthy • 0 fractures';
 
-          banner.className = 's1-banner';
-          document.getElementById('s1AlertTitle').textContent = 'ALL SYSTEMS NORMAL — 360° DIAGNOSTIC VERIFIED';
+            banner.className = 's1-banner';
+            document.getElementById('s1AlertTitle').textContent = 'ALL SYSTEMS NORMAL — 360° DIAGNOSTIC VERIFIED';
+          }
         }
       }, 650);
     }
@@ -1534,9 +2005,12 @@
       s1ScanTimer = null;
       s1Scanning = false;
       activeBirdStrike = null;
+      isBirdStrikeActive = false;
+
       document.getElementById('screen1').classList.remove('alert-active');
       const viewport = document.querySelector('#screen1 .viewport-black');
       viewport.classList.remove('alert-active');
+
       const aircraftWrap = document.getElementById('s1AircraftWrap');
       aircraftWrap.style.removeProperty('--beacon-x');
       aircraftWrap.style.removeProperty('--beacon-y');
@@ -1554,9 +2028,11 @@
       document.getElementById('s1FbgSpectrum').classList.remove('impact');
       document.getElementById('fbgSpectrumPeak').style.left = '22%';
       document.getElementById('s1ScannerCaption').textContent = 'Scanner standing by. Press START DIAGNOSTIC SCAN.';
+
       const btn = document.getElementById('s1StartBtn');
       btn.disabled = false;
       btn.textContent = 'START DIAGNOSTIC SCAN';
+
       document.getElementById('s1StatusBanner').className = 's1-banner';
       document.getElementById('s1AlertTitle').textContent = 'ALL SYSTEMS NORMAL';
       document.getElementById('s1AlertTelemetry').textContent = '';
@@ -1666,6 +2142,7 @@
     function renderScreen2Health(valuesArray, activeZoneId = null) {
       const list = document.getElementById('s2HealthList');
       list.innerHTML = '';
+
       s2FinalHealth.forEach((item, idx) => {
         const val = valuesArray[idx];
         const row = document.createElement('div');
@@ -1682,6 +2159,7 @@
     renderScreen2Health(s2FinalHealth.map(i => i.val), 'stabilizers');
 
     let s2ReplayTimer = null;
+
     function replayQuantumSimulation() {
       if (s2ReplayTimer) clearInterval(s2ReplayTimer);
       let idx = 0;
@@ -1731,6 +2209,7 @@
           { header: '360° AIRFRAME VIEW • LEFT', img: 'plane_left.png', zone: 'Fuselage Left', id: 'fleft' },
           { header: '360° AIRFRAME VIEW • RIGHT', img: 'plane_right.png', zone: 'Fuselage Right', id: 'fright' }
         ];
+
         streamInterval = setInterval(() => {
           angleIdx = (angleIdx + 1) % angles.length;
           const a = angles[angleIdx];
@@ -1764,6 +2243,7 @@
     function appendQkdLog() {
       const win = document.getElementById('qkdLogWindow');
       if (!win) return;
+
       const now = new Date().toISOString().split('T')[1].replace('Z', '');
       const nodes = ['FBG-NOSE-01', 'FBG-FUS-TOP', 'FBG-WING-L', 'FBG-WING-R', 'FBG-EMPENNAGE'];
       const node = nodes[Math.floor(Math.random() * nodes.length)];
@@ -1782,6 +2262,7 @@
       const modal = document.getElementById('telemetryModal');
       const win = document.getElementById('qkdLogWindow');
       win.innerHTML = '';
+
       for (let i = 0; i < 8; i++) appendQkdLog();
       modal.classList.add('open');
 
