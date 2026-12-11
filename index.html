@@ -1025,6 +1025,63 @@
       background: var(--green-bright);
     }
 
+    html, body { height: 100%; }
+
+    body { height: 100vh; min-height: 0; overflow: hidden; }
+    .top-nav { flex: 0 0 auto; }
+    .screen { height: calc(100vh - 42px); min-height: 0; overflow: hidden; }
+    .s1-header, #s1StatusBanner, .s1-control-row { flex: 0 0 auto; }
+    .s1-workspace, .scanner-panel { min-height: 0; }
+    .scanner-panel > div:first-child { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    #screen1 .viewport-black { height: auto; min-height: 0; flex: 1; }
+    #screen1 .panel-box:last-child { display: flex; flex-direction: column; min-height: 0; padding: 10px 12px; }
+    #screen1 .section-heading { flex: 0 0 auto; margin-bottom: 8px; }
+    .comp-grid-2x4 { flex: 1; min-height: 0; grid-template-rows: repeat(4, minmax(54px, 1fr)) minmax(128px, 2.1fr); gap: 8px; }
+    .comp-card { min-height: 0; padding: 8px 10px; }
+    .overall-card { min-height: 0; padding: 8px 10px; gap: 2px; }
+    .damage-readout { margin-top: 3px; padding: 6px 7px; font-size: clamp(8px, 0.72vw, 10px); line-height: 1.25; }
+    .damage-readout .damage-title { margin-bottom: 2px; }
+
+    @media (max-height: 800px) and (min-width: 701px) {
+      .screen { padding-top: 8px; padding-bottom: 10px; gap: 8px; }
+      .panel-box { padding-top: 9px; padding-bottom: 9px; }
+      .s1-title { font-size: 20px; }
+      .s1-banner { padding-top: 8px; padding-bottom: 8px; font-size: 13px; }
+      .comp-grid-2x4 { grid-template-rows: repeat(4, minmax(48px, 1fr)) minmax(118px, 1.9fr); gap: 6px; }
+      .comp-card, .overall-card { padding: 6px 8px; }
+      .comp-bar-mini { margin: 6px 0; }
+    }
+
+    @media (min-width: 701px) and (max-width: 980px) {
+      .s1-control-row, .s1-workspace, .s2-workspace, .s2-bottom-row { grid-template-columns: 1fr 1fr; }
+      .s1-action-btns { gap: 6px; }
+      .btn-teal, .btn-dark, .btn-strike { padding: 8px 9px; font-size: 10px; }
+      .zone-select { min-width: 130px; padding: 8px 7px; }
+    }
+
+    @media (max-width: 700px) {
+      html, body { height: auto; }
+      body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
+      .top-nav { position: relative; align-items: flex-start; flex-direction: column; }
+      .nav-buttons { width: 100%; flex-wrap: wrap; }
+      .nav-btn { flex: 1 1 180px; }
+      .screen { height: auto; min-height: calc(100vh - 60px); overflow: visible; padding: 12px; }
+      .s1-header { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+      .s1-title { font-size: 18px; }
+      .s1-control-row, .s1-workspace, .s2-workspace, .s2-bottom-row { grid-template-columns: 1fr; }
+      .s1-stress-card { align-items: flex-start; flex-direction: column; }
+      .s1-action-btns { width: 100%; justify-content: flex-start; }
+      .s1-action-btns > * { flex: 1 1 auto; }
+      .zone-select { min-width: 140px; }
+      #screen1 .viewport-black { height: 300px; min-height: 300px; flex: none; }
+      #screen1 .panel-box:last-child { overflow: visible; }
+      .comp-grid-2x4 { grid-template-rows: none; grid-auto-rows: minmax(78px, auto); flex: none; }
+      .comp-card { min-height: 78px; }
+      .overall-card { min-height: 150px; }
+      .damage-readout { font-size: 10px; line-height: 1.4; }
+      .s2-viewport { height: 260px; }
+    }
+
     @media (max-width: 980px) {
       .s1-control-row,
       .s1-workspace,
@@ -1251,10 +1308,10 @@
     let s1Scanning = false;
     let activeBirdStrike = null;
     const strikeProfiles = {
-      nose:{label:'Nose Radome',cardId:'nose',health:42,cracks:3,shift:'+4.82 nm',image:'plane_front.png',x:'50%',y:'31%'},
-      leftwing:{label:'Left Wing / Engine',cardId:'leftwing',health:38,cracks:4,shift:'+5.16 nm',image:'plane_top.png',x:'31%',y:'49%'},
-      rightwing:{label:'Right Wing / Engine',cardId:'rightwing',health:41,cracks:3,shift:'+4.67 nm',image:'plane_top.png',x:'69%',y:'49%'},
-      stabilizers:{label:'Stabilizers',cardId:'stabilizers',health:46,cracks:3,shift:'+4.31 nm',image:'plane_top.png',x:'50%',y:'77%'}
+      nose:{label:'Nose Radome',cardId:'nose',health:42,cracks:3,shift:'+4.82 nm',image:'plane_top.png',x:'16.5%',y:'50%'},
+      leftwing:{label:'Left Wing / Engine',cardId:'leftwing',health:38,cracks:4,shift:'+5.16 nm',image:'plane_top.png',x:'44%',y:'38%'},
+      rightwing:{label:'Right Wing / Engine',cardId:'rightwing',health:41,cracks:3,shift:'+4.67 nm',image:'plane_top.png',x:'44%',y:'62%'},
+      stabilizers:{label:'Stabilizers',cardId:'stabilizers',health:46,cracks:3,shift:'+4.31 nm',image:'plane_top.png',x:'84%',y:'50%'}
     };
 
     function renderScreen1Standby() {
@@ -1685,4 +1742,3 @@
   </script>
 </body>
 </html>
-
