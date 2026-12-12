@@ -337,12 +337,6 @@
       color: var(--text-white);
     }
 
-    .btn-sound {
-      padding: 8px 10px;
-      font-size: 10px;
-      white-space: nowrap;
-    }
-
     .s1-banner.critical {
       color: #fff;
       background: #b91c1c;
@@ -1638,7 +1632,6 @@
           <button class="btn-dark" onclick="resetScreen1()">
             <span>&#8634;</span> RESET SYSTEM
           </button>
-          <button id="soundToggleBtn" class="btn-dark btn-sound" type="button" onclick="toggleSound()" aria-pressed="true" title="Mute or unmute dashboard sounds">🔊 SOUND: ON</button>
           <select id="strikeZone" class="zone-select" aria-label="Select bird strike zone">
             <option value="nose">Nose Radome</option>
             <option value="leftwing">Left Wing / Engine</option>
@@ -1815,98 +1808,6 @@
       stabilizers: { label: 'Stabilizers', cardId: 'stabilizers', health: 46, cracks: 3, shift: '+4.31 nm', peakG: '8.7 g', strain: '8,610 μɛ', x: '82%', y: '50%' }
     };
 
-    /* ================= BUILT-IN COCKPIT AUDIO ================= */
-    let soundEnabled = true;
-    let cockpitAudioContext = null;
-    const activeAudioNodes = new Set();
-
-    function getCockpitAudioContext() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      if (!cockpitAudioContext) cockpitAudioContext = new AudioContextClass();
-      if (cockpitAudioContext.state === 'suspended') cockpitAudioContext.resume();
-      return cockpitAudioContext;
-    }
-
-    function playTone(frequency, startAt, duration, options = {}) {
-      if (!soundEnabled) return;
-      const context = getCockpitAudioContext();
-      if (!context) return;
-
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const attack = options.attack ?? 0.012;
-      const peakVolume = options.volume ?? 0.08;
-      const endAt = startAt + duration;
-
-      oscillator.type = options.type ?? 'sine';
-      oscillator.frequency.setValueAtTime(frequency, startAt);
-      if (options.endFrequency) {
-        oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, endAt);
-      }
-
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.exponentialRampToValueAtTime(peakVolume, startAt + attack);
-      gain.gain.setValueAtTime(peakVolume, Math.max(startAt + attack, endAt - 0.035));
-      gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
-
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      activeAudioNodes.add(oscillator);
-      oscillator.onended = () => {
-        activeAudioNodes.delete(oscillator);
-        oscillator.disconnect();
-        gain.disconnect();
-      };
-      oscillator.start(startAt);
-      oscillator.stop(endAt + 0.01);
-    }
-
-    function stopCockpitAudio() {
-      activeAudioNodes.forEach((oscillator) => {
-        try {
-          oscillator.stop();
-        } catch (error) {
-          // The oscillator may already have finished.
-        }
-      });
-      activeAudioNodes.clear();
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      if (!soundEnabled) stopCockpitAudio();
-      const button = document.getElementById('soundToggleBtn');
-      button.textContent = soundEnabled ? '🔊 SOUND: ON' : '🔇 SOUND: OFF';
-      button.setAttribute('aria-pressed', String(soundEnabled));
-    }
-
-    function playMasterWarning() {
-      if (!soundEnabled) return;
-      const context = getCockpitAudioContext();
-      if (!context) return;
-      const startAt = context.currentTime + 0.04;
-      [880, 660, 880].forEach((frequency, index) => {
-        playTone(frequency, startAt + index * 0.31, 0.19, { type: 'square', volume: 0.055, attack: 0.008 });
-      });
-    }
-
-    function playDiagnosticScanCue() {
-      if (!soundEnabled) return;
-      const context = getCockpitAudioContext();
-      if (!context) return;
-      playTone(520, context.currentTime + 0.03, 0.42, { endFrequency: 1080, volume: 0.045, attack: 0.018 });
-    }
-
-    function playResetConfirmation() {
-      if (!soundEnabled) return;
-      const context = getCockpitAudioContext();
-      if (!context) return;
-      const startAt = context.currentTime + 0.025;
-      playTone(523.25, startAt, 0.16, { volume: 0.04 });
-      playTone(659.25, startAt + 0.21, 0.2, { volume: 0.04 });
-    }
-
     function renderScreen1Standby() {
       const grid = document.getElementById('s1ComponentGrid');
       grid.innerHTML = '';
@@ -1944,7 +1845,6 @@
     function simulateBirdStrike() {
       const profile = strikeProfiles[document.getElementById('strikeZone').value];
       if (!profile) return;
-      playMasterWarning();
 
       if (s1ScanTimer) clearInterval(s1ScanTimer);
       s1ScanTimer = null;
@@ -2009,7 +1909,6 @@
 
     function startDiagnosticScan() {
       if (s1Scanning) return;
-      playDiagnosticScanCue();
       s1Scanning = true;
 
       const btn = document.getElementById('s1StartBtn');
@@ -2062,7 +1961,7 @@
         pctEl.textContent = `${scannedTarget.toFixed(1)}%`;
         pctEl.className = `comp-pct ${isMinorStrain ? 'amber' : 'green'}`;
         barEl.style.width = `${scannedTarget}%`;
-        barEl.style.background = isMinorStrain ? 'var(--amber)' : 'var(--green-bright)`;
+        barEl.style.background = isMinorStrain ? 'var(--amber)' : 'var(--green-bright)';
 
         badgeEl.textContent = isMinorStrain ? 'MINOR STRAIN' : 'OPTIMAL';
         badgeEl.className = `status-pill ${isMinorStrain ? 'strain' : 'optimal'}`;
@@ -2103,7 +2002,6 @@
     }
 
     function resetScreen1() {
-      playResetConfirmation();
       if (s1ScanTimer) clearInterval(s1ScanTimer);
       s1ScanTimer = null;
       s1Scanning = false;
