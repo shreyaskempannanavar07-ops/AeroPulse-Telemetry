@@ -107,6 +107,15 @@
       box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
     }
 
+    .nav-btn.sound-toggle {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      font-size: 10px;
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+      white-space: nowrap;
+    }
+
     /* Screen Container */
     .screen {
       display: none;
@@ -1578,6 +1587,7 @@
     <div class="nav-buttons">
       <button id="navBtn1" class="nav-btn active" onclick="switchScreen(1)">Screen 1: Flight Management (Phase 1)</button>
       <button id="navBtn2" class="nav-btn" onclick="switchScreen(2)">Screen 2: Quantum Terminal (Phase 2)</button>
+      <button id="soundToggleBtn" class="nav-btn sound-toggle" type="button" onclick="toggleDashboardSound()" aria-pressed="true" title="Mute or unmute dashboard sound">🔊 Sound: ON</button>
     </div>
   </nav>
 
@@ -1765,6 +1775,203 @@
   </div>
 
   <script>
+    /* ================= SYNTHESIZED DASHBOARD AUDIO ================= */
+    let dashboardSoundEnabled = true;
+    let dashboardAudioContext = null;
+    let dashboardMasterGain = null;
+    const activeDashboardAudioNodes = new Set();
+
+    function getDashboardAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+
+      try {
+        if (!dashboardAudioContext) {
+          dashboardAudioContext = new AudioContextClass();
+          dashboardMasterGain = dashboardAudioContext.createGain();
+          dashboardMasterGain.gain.value = dashboardSoundEnabled ? 0.68 : 0;
+          dashboardMasterGain.connect(dashboardAudioContext.destination);
+        }
+        if (dashboardAudioContext.state === 'suspended') {
+          dashboardAudioContext.resume().catch(() => {});
+        }
+        return dashboardAudioContext;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function registerDashboardAudioNode(node, disconnectNodes = []) {
+      activeDashboardAudioNodes.add(node);
+      node.onended = () => {
+        activeDashboardAudioNodes.delete(node);
+        try { node.disconnect(); } catch (error) {}
+        disconnectNodes.forEach((connectedNode) => {
+          try { connectedNode.disconnect(); } catch (error) {}
+        });
+      };
+    }
+
+    function scheduleDashboardTone(frequency, startAt, duration, options = {}) {
+      if (!dashboardSoundEnabled) return;
+      const context = getDashboardAudioContext();
+      if (!context || !dashboardMasterGain) return;
+
+      try {
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        const endAt = startAt + duration;
+        const attack = options.attack ?? 0.012;
+        const peak = options.volume ?? 0.045;
+
+        oscillator.type = options.type ?? 'sine';
+        oscillator.frequency.setValueAtTime(frequency, startAt);
+        if (options.endFrequency) {
+          oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, endAt);
+        }
+
+        envelope.gain.setValueAtTime(0.0001, startAt);
+        envelope.gain.exponentialRampToValueAtTime(peak, startAt + attack);
+        envelope.gain.setValueAtTime(peak, Math.max(startAt + attack, endAt - 0.035));
+        envelope.gain.exponentialRampToValueAtTime(0.0001, endAt);
+
+        oscillator.connect(envelope);
+        envelope.connect(dashboardMasterGain);
+        registerDashboardAudioNode(oscillator, [envelope]);
+        oscillator.start(startAt);
+        oscillator.stop(endAt + 0.01);
+      } catch (error) {
+        // Audio is optional; an unsupported or interrupted device must not break the dashboard.
+      }
+    }
+
+    function playRadarClickBeep() {
+      if (!dashboardSoundEnabled) return;
+      const context = getDashboardAudioContext();
+      if (!context) return;
+      scheduleDashboardTone(1180, context.currentTime + 0.005, 0.055, {
+        type: 'square',
+        volume: 0.018,
+        attack: 0.004
+      });
+    }
+
+    function playMasterCaution() {
+      if (!dashboardSoundEnabled) return;
+      const context = getDashboardAudioContext();
+      if (!context) return;
+      const startAt = context.currentTime + 0.025;
+      [880, 660, 880].forEach((frequency, index) => {
+        scheduleDashboardTone(frequency, startAt + index * 0.29, 0.17, {
+          type: 'square',
+          volume: 0.045,
+          attack: 0.007
+        });
+      });
+    }
+
+    function playImpactThudAndCrunch() {
+      if (!dashboardSoundEnabled) return;
+      const context = getDashboardAudioContext();
+      if (!context || !dashboardMasterGain) return;
+
+      try {
+        const now = context.currentTime + 0.01;
+
+        const thudOscillator = context.createOscillator();
+        const thudEnvelope = context.createGain();
+        thudOscillator.type = 'sine';
+        thudOscillator.frequency.setValueAtTime(118, now);
+        thudOscillator.frequency.exponentialRampToValueAtTime(42, now + 0.32);
+        thudEnvelope.gain.setValueAtTime(0.0001, now);
+        thudEnvelope.gain.exponentialRampToValueAtTime(0.19, now + 0.018);
+        thudEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        thudOscillator.connect(thudEnvelope);
+        thudEnvelope.connect(dashboardMasterGain);
+        registerDashboardAudioNode(thudOscillator, [thudEnvelope]);
+        thudOscillator.start(now);
+        thudOscillator.stop(now + 0.35);
+
+        const sampleCount = Math.max(1, Math.floor(context.sampleRate * 0.24));
+        const noiseBuffer = context.createBuffer(1, sampleCount, context.sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) {
+          const fade = 1 - (i / sampleCount);
+          noiseData[i] = (Math.random() * 2 - 1) * fade;
+        }
+
+        const noiseSource = context.createBufferSource();
+        const crunchFilter = context.createBiquadFilter();
+        const crunchEnvelope = context.createGain();
+        noiseSource.buffer = noiseBuffer;
+        crunchFilter.type = 'bandpass';
+        crunchFilter.frequency.setValueAtTime(2100, now);
+        crunchFilter.Q.setValueAtTime(0.8, now);
+        crunchEnvelope.gain.setValueAtTime(0.0001, now);
+        crunchEnvelope.gain.exponentialRampToValueAtTime(0.105, now + 0.008);
+        crunchEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.245);
+        noiseSource.connect(crunchFilter);
+        crunchFilter.connect(crunchEnvelope);
+        crunchEnvelope.connect(dashboardMasterGain);
+        registerDashboardAudioNode(noiseSource, [crunchFilter, crunchEnvelope]);
+        noiseSource.start(now);
+        noiseSource.stop(now + 0.25);
+      } catch (error) {
+        // Keep the dashboard usable if a browser audio device is unavailable.
+      }
+    }
+
+    function playSystemResetChime() {
+      if (!dashboardSoundEnabled) return;
+      const context = getDashboardAudioContext();
+      if (!context) return;
+      const startAt = context.currentTime + 0.02;
+      scheduleDashboardTone(523.25, startAt, 0.16, { volume: 0.035 });
+      scheduleDashboardTone(659.25, startAt + 0.14, 0.18, { volume: 0.035 });
+      scheduleDashboardTone(783.99, startAt + 0.29, 0.24, { volume: 0.04 });
+    }
+
+    function stopDashboardAudio() {
+      activeDashboardAudioNodes.forEach((node) => {
+        try { node.stop(); } catch (error) {}
+      });
+      activeDashboardAudioNodes.clear();
+    }
+
+    function toggleDashboardSound() {
+      dashboardSoundEnabled = !dashboardSoundEnabled;
+      const button = document.getElementById('soundToggleBtn');
+      button.textContent = dashboardSoundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      button.setAttribute('aria-pressed', String(dashboardSoundEnabled));
+
+      if (!dashboardSoundEnabled) {
+        stopDashboardAudio();
+        if (dashboardMasterGain && dashboardAudioContext) {
+          dashboardMasterGain.gain.setTargetAtTime(0, dashboardAudioContext.currentTime, 0.012);
+        }
+      } else {
+        getDashboardAudioContext();
+        if (dashboardMasterGain && dashboardAudioContext) {
+          dashboardMasterGain.gain.setTargetAtTime(0.68, dashboardAudioContext.currentTime, 0.025);
+        }
+      }
+    }
+
+    function unlockDashboardAudio() {
+      getDashboardAudioContext();
+    }
+
+    document.addEventListener('pointerdown', unlockDashboardAudio, { once: true, capture: true });
+    document.addEventListener('keydown', unlockDashboardAudio, { once: true, capture: true });
+
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || button.id === 'soundToggleBtn') return;
+      if (button.id === 's1StartBtn' || button.classList.contains('btn-strike')) return;
+      if ((button.getAttribute('onclick') || '').includes('resetScreen1')) return;
+      playRadarClickBeep();
+    });
+
     /* ================= NAVIGATION ================= */
     function switchScreen(num) {
       document.getElementById('screen1').classList.toggle('active', num === 1);
@@ -1844,6 +2051,8 @@
     function simulateBirdStrike() {
       const profile = strikeProfiles[document.getElementById('strikeZone').value];
       if (!profile) return;
+      playImpactThudAndCrunch();
+      playMasterCaution();
 
       if (s1ScanTimer) clearInterval(s1ScanTimer);
       s1ScanTimer = null;
@@ -1951,6 +2160,7 @@
 
         const scannedTarget = isBirdStrikeActive ? 96 + ((idx % 3) * 0.8) : comp.target;
         const isMinorStrain = !isBirdStrikeActive && scannedTarget < 94.0;
+        if (isMinorStrain) playMasterCaution();
         const card = document.getElementById(`s1-card-${comp.id}`);
         const pctEl = document.getElementById(`s1-pct-${comp.id}`);
         const barEl = document.getElementById(`s1-bar-${comp.id}`);
@@ -2001,6 +2211,7 @@
     }
 
     function resetScreen1() {
+      playSystemResetChime();
       if (s1ScanTimer) clearInterval(s1ScanTimer);
       s1ScanTimer = null;
       s1Scanning = false;
