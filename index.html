@@ -472,7 +472,6 @@
     }
 
     .alert-beacon {
-      display: none;
       position: absolute;
       left: var(--beacon-x, 50%);
       top: var(--beacon-y, 50%);
@@ -484,21 +483,21 @@
       border: 2px solid #fff;
       box-shadow: 0 0 8px 3px rgba(255, 31, 61, 0.88), 0 0 22px 8px rgba(239, 68, 68, 0.55);
       z-index: 5;
+      opacity: 0;
       pointer-events: none;
+      transition: opacity 0.35s ease;
     }
 
     .alert-beacon.visible {
-      display: block;
+      opacity: 1;
       animation: beaconPulse 0.9s ease-out infinite;
     }
 
     @keyframes beaconPulse {
       0%, 100% {
-        opacity: 1;
         transform: translate(-50%, -50%) scale(1);
       }
       50% {
-        opacity: 0.7;
         transform: translate(-50%, -50%) scale(1.35);
       }
     }
@@ -2127,7 +2126,7 @@
       const aircraftWrap = document.getElementById('s1AircraftWrap');
       aircraftWrap.style.setProperty('--beacon-x', profile.x);
       aircraftWrap.style.setProperty('--beacon-y', profile.y);
-      document.getElementById('s1StrikeBeacon').classList.add('visible');
+      updateS1StrikeBeaconVisibility();
 
       const card = document.getElementById('s1-card-' + profile.cardId);
       const pct = document.getElementById('s1-pct-' + profile.cardId);
@@ -2158,6 +2157,12 @@
       document.getElementById('s1OverallPct').classList.remove('ready');
       document.getElementById('s1OverallSub').textContent = '46%';
       document.getElementById('s1ScannerCaption').textContent = 'Impact location highlighted: ' + profile.label + '. Simulated structural response is active.';
+    }
+
+    function updateS1StrikeBeaconVisibility(imageSrc = document.getElementById('s1PlaneImg').getAttribute('src')) {
+      const activeImage = imageSrc.split('/').pop().split('?')[0];
+      const beacon = document.getElementById('s1StrikeBeacon');
+      beacon.classList.toggle('visible', isBirdStrikeActive && activeImage === 'plane_top.png');
     }
 
     function startDiagnosticScan() {
@@ -2224,6 +2229,7 @@
       s1ScanTimer = setInterval(() => {
         const stage = scanStages[step];
         planeImg.src = stage.img;
+        updateS1StrikeBeaconVisibility(stage.img);
         phaseText.textContent = stage.phase;
         timerText.textContent = stage.time;
         progressBar.style.width = `${stage.pct}%`;
