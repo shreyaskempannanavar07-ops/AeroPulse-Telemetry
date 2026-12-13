@@ -1780,6 +1780,7 @@
     let dashboardAudioContext = null;
     let dashboardMasterGain = null;
     const activeDashboardAudioNodes = new Set();
+    const DASHBOARD_MASTER_VOLUME = 0.55;
 
     function getDashboardAudioContext() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1789,7 +1790,7 @@
         if (!dashboardAudioContext) {
           dashboardAudioContext = new AudioContextClass();
           dashboardMasterGain = dashboardAudioContext.createGain();
-          dashboardMasterGain.gain.value = dashboardSoundEnabled ? 0.68 : 0;
+          dashboardMasterGain.gain.value = dashboardSoundEnabled ? DASHBOARD_MASTER_VOLUME : 0;
           dashboardMasterGain.connect(dashboardAudioContext.destination);
         }
         if (dashboardAudioContext.state === 'suspended') {
@@ -1821,18 +1822,18 @@
         const oscillator = context.createOscillator();
         const envelope = context.createGain();
         const endAt = startAt + duration;
-        const attack = options.attack ?? 0.012;
-        const peak = options.volume ?? 0.045;
+        const attack = options.attack ?? 0.003;
+        const peak = options.volume ?? 0.36;
 
-        oscillator.type = options.type ?? 'sine';
+        oscillator.type = options.type ?? 'sawtooth';
         oscillator.frequency.setValueAtTime(frequency, startAt);
         if (options.endFrequency) {
           oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, endAt);
         }
 
         envelope.gain.setValueAtTime(0.0001, startAt);
-        envelope.gain.exponentialRampToValueAtTime(peak, startAt + attack);
-        envelope.gain.setValueAtTime(peak, Math.max(startAt + attack, endAt - 0.035));
+        envelope.gain.setValueAtTime(peak, startAt + attack);
+        envelope.gain.setValueAtTime(peak, Math.max(startAt + attack, endAt - 0.012));
         envelope.gain.exponentialRampToValueAtTime(0.0001, endAt);
 
         oscillator.connect(envelope);
@@ -1845,14 +1846,51 @@
       }
     }
 
+    function scheduleDashboardDualTone(startFrequency, endFrequency, startAt, duration, volume = 0.25) {
+      if (!dashboardSoundEnabled) return;
+      const context = getDashboardAudioContext();
+      if (!context || !dashboardMasterGain) return;
+
+      try {
+        const endAt = startAt + duration;
+        const oscillators = [
+          { type: 'sawtooth', detune: 0 },
+          { type: 'square', detune: 6 }
+        ];
+
+        oscillators.forEach((voice) => {
+          const oscillator = context.createOscillator();
+          const envelope = context.createGain();
+          const voiceEndFrequency = endFrequency + voice.detune;
+
+          oscillator.type = voice.type;
+          oscillator.frequency.setValueAtTime(startFrequency + voice.detune, startAt);
+          oscillator.frequency.exponentialRampToValueAtTime(voiceEndFrequency, endAt);
+
+          // Immediate onset, then a short hard cutoff for a sharp, staccato alarm pulse.
+          envelope.gain.setValueAtTime(volume, startAt);
+          envelope.gain.setValueAtTime(volume, Math.max(startAt, endAt - 0.015));
+          envelope.gain.exponentialRampToValueAtTime(0.0001, endAt);
+
+          oscillator.connect(envelope);
+          envelope.connect(dashboardMasterGain);
+          registerDashboardAudioNode(oscillator, [envelope]);
+          oscillator.start(startAt);
+          oscillator.stop(endAt + 0.01);
+        });
+      } catch (error) {
+        // Keep the dashboard usable if a browser audio device is unavailable.
+      }
+    }
+
     function playRadarClickBeep() {
       if (!dashboardSoundEnabled) return;
       const context = getDashboardAudioContext();
       if (!context) return;
       scheduleDashboardTone(1180, context.currentTime + 0.005, 0.055, {
         type: 'square',
-        volume: 0.018,
-        attack: 0.004
+        volume: 0.34,
+        attack: 0
       });
     }
 
@@ -1860,13 +1898,22 @@
       if (!dashboardSoundEnabled) return;
       const context = getDashboardAudioContext();
       if (!context) return;
-      const startAt = context.currentTime + 0.025;
-      [880, 660, 880].forEach((frequency, index) => {
-        scheduleDashboardTone(frequency, startAt + index * 0.29, 0.17, {
-          type: 'square',
-          volume: 0.045,
-          attack: 0.007
-        });
+
+      const firstPulseAt = context.currentTime + 0.015;
+      const pulseDuration = 0.145;
+      const pulseGap = 0.055;
+      const sirenPulses = [
+        [880, 520],
+        [520, 880],
+        [880, 520],
+        [520, 880],
+        [880, 520],
+        [520, 880]
+      ];
+
+      sirenPulses.forEach(([highPitch, lowPitch], index) => {
+        const startAt = firstPulseAt + index * (pulseDuration + pulseGap);
+        scheduleDashboardDualTone(highPitch, lowPitch, startAt, pulseDuration, 0.25);
       });
     }
 
@@ -1876,21 +1923,20 @@
       if (!context || !dashboardMasterGain) return;
 
       try {
-        const now = context.currentTime + 0.01;
+        const now = context.currentTime + 0.005;
 
         const thudOscillator = context.createOscillator();
         const thudEnvelope = context.createGain();
-        thudOscillator.type = 'sine';
-        thudOscillator.frequency.setValueAtTime(118, now);
-        thudOscillator.frequency.exponentialRampToValueAtTime(42, now + 0.32);
-        thudEnvelope.gain.setValueAtTime(0.0001, now);
-        thudEnvelope.gain.exponentialRampToValueAtTime(0.19, now + 0.018);
-        thudEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        thudOscillator.type = 'triangle';
+        thudOscillator.frequency.setValueAtTime(150, now);
+        thudOscillator.frequency.exponentialRampToValueAtTime(30, now + 0.3);
+        thudEnvelope.gain.setValueAtTime(0.52, now);
+        thudEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
         thudOscillator.connect(thudEnvelope);
         thudEnvelope.connect(dashboardMasterGain);
         registerDashboardAudioNode(thudOscillator, [thudEnvelope]);
         thudOscillator.start(now);
-        thudOscillator.stop(now + 0.35);
+        thudOscillator.stop(now + 0.31);
 
         const sampleCount = Math.max(1, Math.floor(context.sampleRate * 0.24));
         const noiseBuffer = context.createBuffer(1, sampleCount, context.sampleRate);
@@ -1926,9 +1972,9 @@
       const context = getDashboardAudioContext();
       if (!context) return;
       const startAt = context.currentTime + 0.02;
-      scheduleDashboardTone(523.25, startAt, 0.16, { volume: 0.035 });
-      scheduleDashboardTone(659.25, startAt + 0.14, 0.18, { volume: 0.035 });
-      scheduleDashboardTone(783.99, startAt + 0.29, 0.24, { volume: 0.04 });
+      scheduleDashboardTone(523.25, startAt, 0.16, { type: 'sawtooth', volume: 0.22 });
+      scheduleDashboardTone(659.25, startAt + 0.14, 0.18, { type: 'sawtooth', volume: 0.22 });
+      scheduleDashboardTone(783.99, startAt + 0.29, 0.24, { type: 'sawtooth', volume: 0.24 });
     }
 
     function stopDashboardAudio() {
@@ -1952,7 +1998,7 @@
       } else {
         getDashboardAudioContext();
         if (dashboardMasterGain && dashboardAudioContext) {
-          dashboardMasterGain.gain.setTargetAtTime(0.68, dashboardAudioContext.currentTime, 0.025);
+          dashboardMasterGain.gain.setTargetAtTime(DASHBOARD_MASTER_VOLUME, dashboardAudioContext.currentTime, 0.025);
         }
       }
     }
@@ -1971,7 +2017,6 @@
       if ((button.getAttribute('onclick') || '').includes('resetScreen1')) return;
       playRadarClickBeep();
     });
-
     /* ================= NAVIGATION ================= */
     function switchScreen(num) {
       document.getElementById('screen1').classList.toggle('active', num === 1);
