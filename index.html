@@ -438,7 +438,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-
+    
     .hazard-select {
       min-width: 138px;
       background: #0b1426;
@@ -777,7 +777,7 @@
       height: 24px;
       opacity: 0;
       will-change: transform, opacity;
-      animation: projectileFlight 0.7s cubic-bezier(0.2, 0.72, 0.32, 1) forwards;
+      animation: projectileFlight 0.75s cubic-bezier(0.2, 0.72, 0.32, 1) forwards;
     }
 
     @keyframes projectileFlight {
@@ -800,7 +800,11 @@
       filter: drop-shadow(0 0 6px currentColor);
     }
 
-    .impact-projectile.bird { color: #67e8f9; }
+    .impact-projectile.bird {
+      width: 32px;
+      height: 24px;
+      color: #67e8f9;
+    }
 
     .bird-silhouette {
       width: 100%;
@@ -815,6 +819,21 @@
       stroke-linejoin: round;
     }
 
+    .bird-silhouette .bird-wing-upper,
+    .bird-silhouette .bird-wing-lower {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: birdWingFlap 0.12s alternate infinite ease-in-out;
+    }
+
+    .bird-silhouette .bird-wing-lower {
+      animation-delay: 0.06s;
+    }
+
+    @keyframes birdWingFlap {
+      from { transform: rotate(-24deg) scaleY(0.82); }
+      to { transform: rotate(22deg) scaleY(1.08); }
+    }
     .impact-projectile.hail {
       width: 34px;
       height: 5px;
@@ -939,8 +958,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-
-    .comp-card {
+        .comp-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 4px;
@@ -1478,7 +1496,7 @@
       min-height: 0;
       overflow: hidden;
     }
-
+    
     .top-nav {
       flex: 0 0 auto;
     }
@@ -1902,7 +1920,7 @@
       <div class="s2-health-panel">
         <h2 class="section-heading">COMPONENT HEALTH</h2>
         <div class="s2-stacked-list" id="s2HealthList">
-          <!-- 7 stacked cards populated by JS -->
+          <!-- 7 stacked cards populated dynamically by JS -->
         </div>
       </div>
     </section>
@@ -1998,25 +2016,7 @@
 
         oscillator.connect(envelope);
         envelope.connect(dashboardMasterGain);
-        registerDashboardAudioNode(oscillator, [envelope]);
-        oscillator.start(startAt);
-        oscillator.stop(endAt + 0.01);
-      } catch (error) {
-        // Audio is optional; an unsupported or interrupted device must not break the dashboard.
-      }
-    }
-
-    function scheduleDashboardDualTone(startFrequency, endFrequency, startAt, duration, volume = 0.25) {
-      if (!dashboardSoundEnabled) return;
-      const context = getDashboardAudioContext();
-      if (!context || !dashboardMasterGain) return;
-
-      try {
-        const endAt = startAt + duration;
-        const oscillators = [
-          { type: 'sawtooth', detune: 0 },
-          { type: 'square', detune: 6 }
-        ];
+                ];
 
         oscillators.forEach((voice) => {
           const oscillator = context.createOscillator();
@@ -2254,7 +2254,7 @@
       `;
       grid.appendChild(overall);
     }
-        function launchImpactProjectiles(profile, hazard) {
+    function launchImpactProjectiles(profile, hazard) {
       const viewport = document.querySelector('#screen1 .viewport-black');
       const viewportRect = viewport.getBoundingClientRect();
       const aircraftRect = document.getElementById('s1AircraftWrap').getBoundingClientRect();
@@ -2264,64 +2264,48 @@
       const width = viewport.clientWidth;
       const height = viewport.clientHeight;
       const rand = (min, max) => min + Math.random() * (max - min);
-      const edgeStart = (edge, spread) => {
-        if (edge === 'top') return { x: rand(8, width - 8), y: 6 + spread };
-        if (edge === 'right') return { x: width - 6, y: rand(8, height - 8) + spread };
-        if (edge === 'bottom') return { x: rand(8, width - 8), y: height - 6 + spread };
-        return { x: 6, y: rand(8, height - 8) + spread };
-      };
-      const addProjectile = (kind, start, endX, endY, angle = 0) => {
+      const startNearTargetY = (offset = 0) => Math.max(targetY - height * 0.08, Math.min(targetY + height * 0.08, targetY + rand(-height * 0.08, height * 0.08) + offset));
+      const addProjectile = (kind, startY, angle = 0) => {
         const projectile = document.createElement('div');
         projectile.className = `impact-projectile ${kind}`;
-        const size = kind === 'hail' ? { width: 34, height: 5 } : kind === 'fod' ? { width: 40, height: 6 } : kind === 'debris' ? { width: 19, height: 19 } : { width: 24, height: 24 };
-        projectile.style.setProperty('--start-x', `${start.x - size.width / 2}px`);
-        projectile.style.setProperty('--start-y', `${start.y - size.height / 2}px`);
-        projectile.style.setProperty('--travel-x', `${endX - start.x}px`);
-        projectile.style.setProperty('--travel-y', `${endY - start.y}px`);
+        const size = kind === 'hail' ? { width: 34, height: 5 } : kind === 'fod' ? { width: 40, height: 6 } : kind === 'debris' ? { width: 19, height: 19 } : { width: 32, height: 24 };
+        const startCenterX = -width * 0.05 + size.width / 2;
+        projectile.style.left = '-5%';
+        projectile.style.top = `${startY - size.height / 2}px`;
+        projectile.style.setProperty('--travel-x', `${targetX - startCenterX}px`);
+        projectile.style.setProperty('--travel-y', `${targetY - startY}px`);
         projectile.style.setProperty('--streak-angle', `${angle}deg`);
 
         const visual = document.createElement('span');
         visual.className = `projectile-visual ${kind === 'bird' ? 'bird-silhouette' : kind === 'hail' ? 'hail-streak' : kind === 'debris' ? 'debris-fragment' : 'fod-bolt'}`;
         if (kind === 'bird') {
-          visual.innerHTML = '<svg class="bird-silhouette" viewBox="0 0 28 22" aria-hidden="true"><path d="M2 15 8 6l6 5 7-8 5 2-5 13-7-6-6 8z" /></svg>';
+          visual.innerHTML = '<svg class="bird-silhouette" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><path class="bird-tail" d="M20 21 3 12l8 12-8 9 20-7z"/><path class="bird-wing-upper" d="M23 20C17 12 13 6 7 3c10 1 20 5 27 14z"/><path class="bird-wing-lower" d="M24 22C17 27 12 33 8 38c11-2 20-6 27-14z"/><path class="bird-body" d="M17 19c8-5 20-6 31-3l8-3 5 3-6 3c-12 5-25 7-38 4z"/><path class="bird-beak" d="m55 16 8 1-7 3z"/></svg>';
         }
         projectile.appendChild(visual);
         layer.appendChild(projectile);
-        window.setTimeout(() => projectile.remove(), 850);
+        window.setTimeout(() => projectile.remove(), 900);
       };
 
       layer.querySelectorAll('.impact-burst').forEach((burst) => burst.remove());
-      const edgeOptions = ['left', 'top', 'right', 'bottom'];
 
       if (hazard === 'bird') {
-        [-7, 0, 7].forEach((offset, index) => {
-          const start = edgeStart('left', (index - 1) * 9);
-          addProjectile('bird', start, targetX + offset, targetY + offset * 0.28);
+        [-1, 0, 1].forEach((formationOffset) => {
+          addProjectile('bird', startNearTargetY(formationOffset * 5), 0);
         });
       } else if (hazard === 'hail') {
-        for (let index = 0; index < 7; index++) {
-          const edge = edgeOptions[index % edgeOptions.length];
-          const start = edgeStart(edge, rand(-18, 18));
-          const offsetX = rand(-9, 9);
-          const offsetY = rand(-8, 8);
-          const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
-          addProjectile('hail', start, targetX, targetY, angle);
+        for (let index = 0; index < 8; index++) {
+          addProjectile('hail', startNearTargetY(), 0);
         }
       } else if (hazard === 'debris') {
         for (let index = 0; index < 4; index++) {
-          const edge = edgeOptions[index % edgeOptions.length];
-          const start = edgeStart(edge, rand(-16, 16));
-          addProjectile('debris', start, targetX, targetY, rand(0, 360));
+          addProjectile('debris', startNearTargetY(), rand(-18, 18));
         }
       } else {
-        const start = edgeStart('left', 0);
-        const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
-        addProjectile('fod', start, targetX, targetY, angle);
+        addProjectile('fod', targetY, 0);
       }
 
       return { x: targetX, y: targetY };
     }
-
     function applyImpactDamage(profile, hazard, impactPoint) {
       const hazardNames = {
         bird: 'BIRD STRIKE',
@@ -2419,7 +2403,7 @@
         impactInProgress = false;
         impactSequenceTimer = null;
         impactButton.disabled = false;
-      }, 700);
+      }, 750);
     }
     function updateS1StrikeBeaconVisibility(imageSrc = document.getElementById('s1PlaneImg').getAttribute('src')) {
       const activeImage = imageSrc.split('/').pop().split('?')[0];
@@ -2583,7 +2567,7 @@
       { id: 'elevators', name: 'ELEVATORS', val: 96.0 },
       { id: 'stabilizers', name: 'STABILIZERS', val: 87.9 }
     ];
-
+    
     const s2Phases = [
       {
         phase: 'PHASE 1/7: TAXI & TAKEOFF ROLL',
