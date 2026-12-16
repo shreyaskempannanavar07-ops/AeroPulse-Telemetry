@@ -806,7 +806,6 @@
     }
 
     /* 1. Realistic Bird Wing Flapping */
-   /* 1. Realistic Bird Wing Flapping */
     .bird-entity {
       filter: drop-shadow(0 0 6px rgba(226, 232, 240, 0.55));
       animation: birdBodyBob 0.24s ease-in-out infinite alternate;
@@ -831,6 +830,7 @@
       0% { transform: translateY(2px) rotate(-3deg); }
       100% { transform: translateY(-2px) rotate(2deg); }
     }
+
     /* 2. Realistic Hailstone Ice Chunks */
     .hail-entity {
       filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.9));
@@ -2116,6 +2116,15 @@
       } catch (error) {}
     }
 
+    function playMinorStrainChime() {
+      if (!dashboardSoundEnabled) return;
+      const context = getDashboardAudioContext();
+      if (!context) return;
+      const startAt = context.currentTime + 0.015;
+      scheduleDashboardTone(659.25, startAt, 0.09, { type: 'sine', volume: 0.16, attack: 0.004 });
+      scheduleDashboardTone(880, startAt + 0.085, 0.12, { type: 'sine', volume: 0.16, attack: 0.004 });
+    }
+
     function playSystemResetChime() {
       if (!dashboardSoundEnabled) return;
       const context = getDashboardAudioContext();
@@ -2247,8 +2256,7 @@
 
     /* ================= REALISTIC SVG HAZARD GENERATORS ================= */
     function getRealisticHazardSVG(hazard, idx) {
-     if (hazard === 'bird') {
-        // Organic 3/4 side-profile seagull/hawk with arched feathered wings & full flapping stroke
+      if (hazard === 'bird') {
         return `
           <svg class="projectile-svg bird-entity" viewBox="0 0 56 48" aria-hidden="true">
             <defs>
@@ -2264,30 +2272,23 @@
               </linearGradient>
             </defs>
 
-            <!-- Far Wing (behind body) -->
             <path class="bird-wing-far"
               d="M27,23 C23,11 16,5 10,4 C13,8 14,11 12,12 C16,13 18,16 17,17 C20,18 22,20 23,23 Z"
               fill="#64748b" stroke="#475569" stroke-width="0.6" stroke-linejoin="round"/>
 
-            <!-- Fanned Bird Tail Feathers -->
             <path d="M16,25 L5,21 L7,24 L4,25 L7,27 L5,29 L16,27 Z"
               fill="#475569" stroke="#334155" stroke-width="0.5" stroke-linejoin="round"/>
 
-            <!-- Tucked Bird Feet -->
             <path d="M21,28 L16,30 M20,28.5 L16,31.5" stroke="#f59e0b" stroke-width="1" stroke-linecap="round"/>
 
-            <!-- Organic Curved Bird Body, Chest & Neck (Facing Right) -->
             <path d="M15,26 C18,22 25,21 32,21.5 C35,21 37.5,18.5 40.5,18.5 C43,18.5 44.5,20 44.8,21.5 C44.5,23.5 42.5,24.5 40,25 C36,27.5 26,29.5 18,27.5 Z"
               fill="url(#birdBodyGrad${idx})" stroke="#475569" stroke-width="0.6"/>
 
-            <!-- Hooked / Pointed Beak -->
             <path d="M44.5,20.2 L50.5,21.6 L44.4,22.8 Z" fill="#f59e0b" stroke="#d97706" stroke-width="0.4"/>
 
-            <!-- Eye -->
             <circle cx="42.2" cy="20.7" r="1" fill="#0f172a"/>
             <circle cx="42.5" cy="20.4" r="0.3" fill="#ffffff"/>
 
-            <!-- Near Wing (arched gull wing with primary feather tips) -->
             <path class="bird-wing-near"
               d="M28,23.5 C25,11 17,3 9,2 C12,6 13,9 10,10 C14,11 16,14 13,15 C17,16 20,19 22,24 Z"
               fill="url(#wingNearGrad${idx})" stroke="#334155" stroke-width="0.7" stroke-linejoin="round"/>
@@ -2296,7 +2297,6 @@
       }
 
       if (hazard === 'hail') {
-        // Jagged translucent ice hailstone with icy wind/slipstream trail
         return `
           <svg class="projectile-svg hail-entity" viewBox="0 0 64 24" aria-hidden="true">
             <defs>
@@ -2311,13 +2311,10 @@
                 <stop offset="100%" stop-color="#0284c7"/>
               </radialGradient>
             </defs>
-            <!-- Freezing wind streak -->
             <polygon points="0,12 46,6 46,18" fill="url(#hailTrail${idx})"/>
             <line x1="8" y1="8" x2="42" y2="8" stroke="rgba(224,242,254,0.6)" stroke-width="1"/>
             <line x1="14" y1="16" x2="44" y2="16" stroke="rgba(224,242,254,0.5)" stroke-width="1"/>
-            <!-- Faceted Ice Stone -->
             <polygon points="45,6 52,4 59,8 61,13 56,19 48,19 43,14" fill="url(#iceCore${idx})" stroke="#ffffff" stroke-width="0.9"/>
-            <!-- Internal Ice Fracture Facets -->
             <polyline points="48,7 53,12 59,9" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
             <line x1="53" y1="12" x2="51" y2="18" stroke="rgba(255,255,255,0.75)" stroke-width="0.8"/>
           </svg>
@@ -2325,7 +2322,6 @@
       }
 
       if (hazard === 'debris') {
-        // Twisted jagged metal/composite aircraft debris panel with rivets & scorched edge
         return `
           <svg class="projectile-svg debris-entity" viewBox="0 0 34 34" aria-hidden="true">
             <defs>
@@ -2336,12 +2332,9 @@
                 <stop offset="100%" stop-color="#b45309"/>
               </linearGradient>
             </defs>
-            <!-- Torn jagged panel -->
             <polygon points="5,8 16,3 29,7 25,16 31,24 19,30 11,25 3,28 7,17" fill="url(#metalDebris${idx})" stroke="#f8fafc" stroke-width="0.8"/>
-            <!-- Bent crease line -->
             <polyline points="16,3 14,16 19,30" fill="none" stroke="#1e293b" stroke-width="1.1"/>
             <polyline points="17,4 15,16 20,29" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.7"/>
-            <!-- Rivet holes -->
             <circle cx="10" cy="11" r="1.1" fill="#0f172a"/>
             <circle cx="22" cy="10" r="1.1" fill="#0f172a"/>
             <circle cx="23" cy="22" r="1.1" fill="#0f172a"/>
@@ -2350,7 +2343,6 @@
         `;
       }
 
-      // FOD: Realistic machined titanium/steel hex bolt, threaded shaft, and washer
       return `
         <svg class="projectile-svg fod-entity" viewBox="0 0 42 26" aria-hidden="true">
           <defs>
@@ -2361,9 +2353,7 @@
               <stop offset="100%" stop-color="#cbd5e1"/>
             </linearGradient>
           </defs>
-          <!-- Threaded Bolt Shaft -->
           <rect x="13" y="9.5" width="24" height="7" rx="1" fill="url(#steelGrad${idx})" stroke="#475569" stroke-width="0.6"/>
-          <!-- Screw Threads -->
           <g stroke="#1e293b" stroke-width="1.1">
             <line x1="18" y1="9.5" x2="16.5" y2="16.5"/>
             <line x1="21.5" y1="9.5" x2="20" y2="16.5"/>
@@ -2372,9 +2362,7 @@
             <line x1="32" y1="9.5" x2="30.5" y2="16.5"/>
             <line x1="35.5" y1="9.5" x2="34" y2="16.5"/>
           </g>
-          <!-- Washer -->
           <rect x="11.5" y="5.5" width="2.5" height="15" rx="0.8" fill="#e2e8f0" stroke="#334155" stroke-width="0.6"/>
-          <!-- Hex Bolt Head -->
           <rect x="4" y="6.5" width="7.5" height="13" rx="1.2" fill="url(#steelGrad${idx})" stroke="#f8fafc" stroke-width="0.7"/>
           <line x1="4" y1="10.5" x2="11.5" y2="10.5" stroke="#475569" stroke-width="0.8"/>
           <line x1="4" y1="15.5" x2="11.5" y2="15.5" stroke="#475569" stroke-width="0.8"/>
@@ -2383,7 +2371,6 @@
     }
 
     function launchImpactProjectiles(profile, hazard) {
-      // Switch to top view immediately so the left-to-plane animation and beacon align accurately
       const planeImg = document.getElementById('s1PlaneImg');
       if (!planeImg.getAttribute('src').includes('plane_top.png')) {
         planeImg.src = 'plane_top.png';
@@ -2399,7 +2386,6 @@
       const height = viewport.clientHeight;
       const rand = (min, max) => min + Math.random() * (max - min);
 
-      // Always spawn from the LEFT edge so hazards fly toward the left-facing aircraft nose
       const leftEdgeStart = (offsetY = 0) => ({
         x: -24,
         y: Math.max(16, Math.min(height - 16, targetY + offsetY))
@@ -2433,7 +2419,6 @@
       layer.querySelectorAll('.impact-burst').forEach((burst) => burst.remove());
 
       if (hazard === 'bird') {
-        // V-formation flock of 3 realistic flapping birds entering from the left
         const flockOffsets = [
           { startY: -26, endX: 0, endY: 0, delay: 0.00, size: 42 },
           { startY: -54, endX: -14, endY: -18, delay: 0.08, size: 34 },
@@ -2450,7 +2435,6 @@
           });
         });
       } else if (hazard === 'hail') {
-        // Dense horizontal/angled hailstorm barrage coming from the left
         for (let idx = 0; idx < 14; idx++) {
           const spreadY = rand(-95, 95);
           const start = leftEdgeStart(spreadY);
@@ -2465,7 +2449,6 @@
           });
         }
       } else if (hazard === 'debris') {
-        // Tumbling jagged metallic/composite shrapnel from the left
         for (let idx = 0; idx < 6; idx++) {
           const start = leftEdgeStart(rand(-60, 60));
           addProjectile('debris', start, targetX + rand(-16, 14), targetY + rand(-20, 20), {
@@ -2478,7 +2461,6 @@
           });
         }
       } else {
-        // High-velocity FOD bolt & washer + secondary micro-fragments from the left
         const mainStart = leftEdgeStart(rand(-14, 14));
         addProjectile('fod', mainStart, targetX, targetY, {
           w: 42,
@@ -2651,7 +2633,7 @@
 
         const scannedTarget = isBirdStrikeActive ? 96 + ((idx % 3) * 0.8) : comp.target;
         const isMinorStrain = !isBirdStrikeActive && scannedTarget < 94.0;
-        if (isMinorStrain) playMasterCaution();
+        if (isMinorStrain) playMinorStrainChime();
         const card = document.getElementById(`s1-card-${comp.id}`);
         const pctEl = document.getElementById(`s1-pct-${comp.id}`);
         const barEl = document.getElementById(`s1-bar-${comp.id}`);
