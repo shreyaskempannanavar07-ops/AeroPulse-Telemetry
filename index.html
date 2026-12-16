@@ -777,7 +777,7 @@
       height: 24px;
       opacity: 0;
       will-change: transform, opacity;
-      animation: projectileFlight 0.7s cubic-bezier(0.2, 0.72, 0.32, 1) forwards;
+      animation: projectileFlight 0.75s cubic-bezier(0.2, 0.72, 0.32, 1) forwards;
     }
 
     @keyframes projectileFlight {
@@ -808,11 +808,40 @@
       overflow: visible;
     }
 
-    .bird-silhouette path {
-      fill: rgba(8, 47, 73, 0.72);
-      stroke: #67e8f9;
-      stroke-width: 1.7;
+    .bird-body {
+      fill: #67e8f9;
+      stroke: #cffafe;
+      stroke-width: 0.8;
       stroke-linejoin: round;
+    }
+
+    .bird-tail {
+      fill: #fbbf24;
+      stroke: #fde68a;
+      stroke-width: 0.7;
+      stroke-linejoin: round;
+    }
+
+    .bird-wing {
+      transform-box: view-box;
+      transform-origin: 28px 18px;
+      animation: wingFlap 0.14s ease-in-out infinite alternate;
+    }
+
+    .bird-wing-right {
+      animation-delay: 0.07s;
+    }
+
+    .bird-wing path {
+      fill: #38bdf8;
+      stroke: #cffafe;
+      stroke-width: 0.8;
+      stroke-linejoin: round;
+    }
+
+    @keyframes wingFlap {
+      from { transform: scaleY(0.58); }
+      to { transform: scaleY(1.12); }
     }
 
     .impact-projectile.hail {
@@ -1729,531 +1758,6 @@
     }
   </style>
 </head>
-<body>
-
-  <!-- TOP SCREEN SWITCHER BAR -->
-  <nav class="top-nav">
-    <div class="brand-tag">
-      <span class="brand-dot"></span>
-      <span>AEROPULSE // A350-900 SHM SUITE</span>
-    </div>
-    <div class="nav-buttons">
-      <button id="navBtn1" class="nav-btn active" onclick="switchScreen(1)">Screen 1: Flight Management (Phase 1)</button>
-      <button id="navBtn2" class="nav-btn" onclick="switchScreen(2)">Screen 2: Quantum Terminal (Phase 2)</button>
-      <button id="soundToggleBtn" class="nav-btn sound-toggle" type="button" onclick="toggleDashboardSound()" aria-pressed="true" title="Mute or unmute dashboard sound">🔊 Sound: ON</button>
-    </div>
-  </nav>
-
-  <!-- ==================== SCREEN 1: FLIGHT MANAGEMENT SYSTEM ==================== -->
-  <main id="screen1" class="screen active">
-    <header class="s1-header">
-      <div class="s1-title-wrap">
-        <svg class="plane-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-        </svg>
-        <div>
-          <h1 class="s1-title">FLIGHT MANAGEMENT SYSTEM</h1>
-          <div class="s1-subtitle">Airbus A350-900 | Automated Structural Diagnostics</div>
-        </div>
-      </div>
-      <div id="liveClock" class="s1-clock">2026-11-27 12:15:14</div>
-    </header>
-
-    <div id="s1StatusBanner" class="s1-banner">
-      <div id="s1AlertTitle" class="s1-alert-title">ALL SYSTEMS NORMAL</div>
-      <div id="s1AlertTelemetry" class="s1-alert-telemetry" hidden></div>
-    </div>
-
-    <!-- Telemetry Control Row -->
-    <section class="s1-control-row">
-      <div class="panel-box s1-phase-card">
-        <div class="s1-phase-info">
-          <div class="micro-label">FLIGHT PHASE (LIVE SIMULATION)</div>
-          <div id="s1PhaseText" class="s1-phase-status">Pre-Flight &amp; Taxi</div>
-        </div>
-        <div class="s1-progress-wrap">
-          <div class="progress-track">
-            <div id="s1ProgressBar" class="progress-fill-cyan" style="width: 6.6%;"></div>
-          </div>
-          <div class="s1-flight-meta">
-            <span><strong>Flight #1</strong> &nbsp;T+ <span id="s1TimerText">00:09</span> / 02:16</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-box s1-stress-card">
-        <div class="stress-readout">
-          <span class="stress-label">STRESS INDEX</span>
-          <span id="s1StressVal" class="stress-value">0.00</span>
-        </div>
-        <div class="s1-action-btns">
-          <button class="btn-teal" onclick="openTelemetryModal('PHASE 1 // FBG STRAIN & FLIGHT TELEMETRY')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3V3zm4 12h2V9H7v6zm4 0h2V7h-2v8zm4 0h2v-4h-2v4z"/></svg>
-            VIEW LIVE FLIGHT TELEMETRY
-          </button>
-          <button class="btn-dark" onclick="resetScreen1()">
-            <span>&#8634;</span> RESET SYSTEM
-          </button>
-          <select id="strikeZone" class="zone-select" aria-label="Select bird strike zone">
-            <option value="nose">Nose Radome</option>
-            <option value="leftwing">Left Wing / Engine</option>
-            <option value="rightwing">Right Wing / Engine</option>
-            <option value="stabilizers">Stabilizers</option>
-          </select>
-          <select id="impactHazard" class="hazard-select" aria-label="Select impact hazard">
-            <option value="bird">Bird Strike</option>
-            <option value="hail">Hailstorm</option>
-            <option value="debris">Debris</option>
-            <option value="fod">FOD (Foreign Object Damage)</option>
-          </select>
-          <button id="impactSimulationBtn" class="btn-strike" onclick="simulateBirdStrike()">SIMULATE IMPACT DAMAGE</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Workspace -->
-    <section class="s1-workspace">
-      <!-- Left Panel -->
-      <div class="panel-box scanner-panel">
-        <div>
-          <h2 class="section-heading">360° AI STRUCTURAL SCANNER</h2>
-          <div class="viewport-black">
-            <div class="bracket tl"></div>
-            <div class="bracket tr"></div>
-            <div class="bracket bl"></div>
-            <div class="bracket br"></div>
-            <div id="s1Laser" class="scan-laser"></div>
-            <div id="s1ProjectileLayer" class="impact-projectile-layer" aria-hidden="true"></div>
-            <div id="s1AircraftWrap" class="aircraft-image-wrap">
-              <img id="s1PlaneImg" src="plane_top.png" alt="Airbus A350-900 Wireframe" />
-              <div id="s1StrikeBeacon" class="alert-beacon" aria-label="Bird strike impact location"></div>
-            </div>
-          </div>
-          <div id="s1FbgSpectrum" class="fbg-spectrum" aria-live="polite">
-            <div class="fbg-spectrum-heading"><span>LIVE FBG OPTICAL FIBER SPECTRUM / IMPACT TELEMETRY</span><span class="fbg-live-indicator"><i></i> LIVE</span></div>
-            <div class="spectrum-track" aria-hidden="true"><span class="spectrum-baseline"></span><span id="fbgSpectrumPeak" class="spectrum-peak"></span></div>
-            <div class="fbg-metrics">
-              <div><span>BASELINE λ</span><strong>1550.00 nm</strong></div>
-              <div><span>LIVE λ SHIFT</span><strong id="fbgLiveShift">+0.00 nm</strong></div>
-              <div><span>PEAK G-FORCE</span><strong id="fbgPeakG">1.0 g</strong></div>
-              <div><span>STRUCTURAL STRAIN</span><strong id="fbgStrain">145 μɛ</strong></div>
-            </div>
-          </div>
-          <p id="s1ScannerCaption" class="scanner-caption">Scanner standing by. Press START DIAGNOSTIC SCAN.</p>
-        </div>
-        <button id="s1StartBtn" class="btn-primary-full" onclick="startDiagnosticScan()">START DIAGNOSTIC SCAN</button>
-      </div>
-
-      <!-- Right Panel -->
-      <div class="panel-box">
-        <h2 class="section-heading">COMPONENT HEALTH &amp; STRUCTURAL STATUS</h2>
-        <div class="comp-grid-2x4" id="s1ComponentGrid">
-          <!-- Cards populated dynamically by JS -->
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== SCREEN 2: QUANTUM-SECURED TELEMETRY TERMINAL ==================== -->
-  <main id="screen2" class="screen">
-    <header class="s2-header">
-      <h1 class="s2-title">QUANTUM-SECURED TELEMETRY TERMINAL</h1>
-      <div class="s2-subtitle">AIRBUS A350-900 | FBG PHOTONIC &amp; QKD STATE MATRIX</div>
-      <div class="s2-subcaption">Subatomic Key Encryption • 360° Airframe Diagnostic Suite</div>
-    </header>
-
-    <div id="s2LockBanner" class="s2-lock-banner">🔒 DATA INTEGRITY LOCKED — QUANTUM LEDGER HASH VERIFIED</div>
-
-    <!-- Chrono-Timeline Card -->
-    <section class="chrono-card">
-      <div class="chrono-top">
-        <div class="chrono-title">QUANTUM CHRONO-TIMELINE</div>
-        <div class="chrono-controls">
-          <button id="s2ReplayBtn" class="btn-replay" onclick="replayQuantumSimulation()">
-            <span>&#8635;</span> REPLAY SIMULATION
-          </button>
-          <div id="s2Timer" class="chrono-timer">T+ 00:08.9</div>
-        </div>
-      </div>
-      <div class="chrono-track">
-        <div id="s2ProgressBar" class="chrono-fill" style="width: 100%;"></div>
-      </div>
-      <div class="chrono-phase-row">
-        <div class="chrono-phase-title">
-          <span class="phase-dot"></span>
-          <span id="s2PhaseLabel">PHASE 7/7: LANDING</span>
-        </div>
-        <div id="s2StressSub" class="chrono-stress-sub">Stress environment: IMPACT SHOCK (load x4.0)</div>
-      </div>
-    </section>
-
-    <!-- Main Workspace -->
-    <section class="s2-workspace">
-      <!-- Left Panel -->
-      <div class="s2-view-panel">
-        <div id="s2ViewHeader" class="section-heading" style="margin-bottom: 4px;">360° AIRFRAME VIEW • TOP</div>
-        <div class="s2-viewport">
-          <img id="s2PlaneImg" src="plane_top.png" alt="Airbus A350-900 Quantum Scan View" />
-        </div>
-        <div id="s2ActiveZone" class="s2-active-zone">Active zone: Stabilizers</div>
-      </div>
-
-      <!-- Right Panel -->
-      <div class="s2-health-panel">
-        <h2 class="section-heading">COMPONENT HEALTH</h2>
-        <div class="s2-stacked-list" id="s2HealthList">
-          <!-- 7 stacked cards populated by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom Row -->
-    <section class="s2-bottom-row">
-      <button id="s2StreamBtn" class="btn-stream" onclick="toggleAutonomousStream()">
-        <span>&#9889;</span> <span id="s2StreamBtnText">LIVE AUTONOMOUS STREAMING</span>
-      </button>
-      <button class="btn-telemetry-s2" onclick="openTelemetryModal('QUANTUM QKD & FBG PHOTONIC TELEMETRY STREAM')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3V3zm4 12h2V9H7v6zm4 0h2V7h-2v8zm4 0h2v-4h-2v4z"/></svg>
-        VIEW LIVE TELEMETRY
-      </button>
-    </section>
-  </main>
-
-  <!-- ==================== TELEMETRY MODAL POPUP ==================== -->
-  <div id="telemetryModal" class="modal-backdrop" onclick="if(event.target === this) closeTelemetryModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div id="modalTitle" class="modal-title">QUANTUM QKD &amp; FBG PHOTONIC TELEMETRY STREAM</div>
-        <button class="modal-close" onclick="closeTelemetryModal()">ESC / CLOSE</button>
-      </div>
-      <div id="qkdLogWindow" class="qkd-log-window"></div>
-      <div class="modal-footer">
-        <button class="btn-dark" onclick="closeTelemetryModal()">CLOSE</button>
-        <button class="btn-lock-report" onclick="lockTelemetryReport()">LOCK VERIFIED TELEMETRY REPORT</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /* ================= SYNTHESIZED DASHBOARD AUDIO ================= */
-    let dashboardSoundEnabled = true;
-    let dashboardAudioContext = null;
-    let dashboardMasterGain = null;
-    const activeDashboardAudioNodes = new Set();
-    const DASHBOARD_MASTER_VOLUME = 0.55;
-
-    function getDashboardAudioContext() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-
-      try {
-        if (!dashboardAudioContext) {
-          dashboardAudioContext = new AudioContextClass();
-          dashboardMasterGain = dashboardAudioContext.createGain();
-          dashboardMasterGain.gain.value = dashboardSoundEnabled ? DASHBOARD_MASTER_VOLUME : 0;
-          dashboardMasterGain.connect(dashboardAudioContext.destination);
-        }
-        if (dashboardAudioContext.state === 'suspended') {
-          dashboardAudioContext.resume().catch(() => {});
-        }
-        return dashboardAudioContext;
-      } catch (error) {
-        return null;
-      }
-    }
-
-    function registerDashboardAudioNode(node, disconnectNodes = []) {
-      activeDashboardAudioNodes.add(node);
-      node.onended = () => {
-        activeDashboardAudioNodes.delete(node);
-        try { node.disconnect(); } catch (error) {}
-        disconnectNodes.forEach((connectedNode) => {
-          try { connectedNode.disconnect(); } catch (error) {}
-        });
-      };
-    }
-
-    function scheduleDashboardTone(frequency, startAt, duration, options = {}) {
-      if (!dashboardSoundEnabled) return;
-      const context = getDashboardAudioContext();
-      if (!context || !dashboardMasterGain) return;
-
-      try {
-        const oscillator = context.createOscillator();
-        const envelope = context.createGain();
-        const endAt = startAt + duration;
-        const attack = options.attack ?? 0.003;
-        const peak = options.volume ?? 0.36;
-
-        oscillator.type = options.type ?? 'sawtooth';
-        oscillator.frequency.setValueAtTime(frequency, startAt);
-        if (options.endFrequency) {
-          oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, endAt);
-        }
-
-        envelope.gain.setValueAtTime(0.0001, startAt);
-        envelope.gain.setValueAtTime(peak, startAt + attack);
-        envelope.gain.setValueAtTime(peak, Math.max(startAt + attack, endAt - 0.012));
-        envelope.gain.exponentialRampToValueAtTime(0.0001, endAt);
-
-        oscillator.connect(envelope);
-        envelope.connect(dashboardMasterGain);
-        registerDashboardAudioNode(oscillator, [envelope]);
-        oscillator.start(startAt);
-        oscillator.stop(endAt + 0.01);
-      } catch (error) {
-        // Audio is optional; an unsupported or interrupted device must not break the dashboard.
-      }
-    }
-
-    function scheduleDashboardDualTone(startFrequency, endFrequency, startAt, duration, volume = 0.25) {
-      if (!dashboardSoundEnabled) return;
-      const context = getDashboardAudioContext();
-      if (!context || !dashboardMasterGain) return;
-
-      try {
-        const endAt = startAt + duration;
-        const oscillators = [
-          { type: 'sawtooth', detune: 0 },
-          { type: 'square', detune: 6 }
-        ];
-
-        oscillators.forEach((voice) => {
-          const oscillator = context.createOscillator();
-          const envelope = context.createGain();
-          const voiceEndFrequency = endFrequency + voice.detune;
-
-          oscillator.type = voice.type;
-          oscillator.frequency.setValueAtTime(startFrequency + voice.detune, startAt);
-          oscillator.frequency.exponentialRampToValueAtTime(voiceEndFrequency, endAt);
-
-          // Immediate onset, then a short hard cutoff for a sharp, staccato alarm pulse.
-          envelope.gain.setValueAtTime(volume, startAt);
-          envelope.gain.setValueAtTime(volume, Math.max(startAt, endAt - 0.015));
-          envelope.gain.exponentialRampToValueAtTime(0.0001, endAt);
-
-          oscillator.connect(envelope);
-          envelope.connect(dashboardMasterGain);
-          registerDashboardAudioNode(oscillator, [envelope]);
-          oscillator.start(startAt);
-          oscillator.stop(endAt + 0.01);
-        });
-      } catch (error) {
-        // Keep the dashboard usable if a browser audio device is unavailable.
-      }
-    }
-
-    function playRadarClickBeep() {
-      if (!dashboardSoundEnabled) return;
-      const context = getDashboardAudioContext();
-      if (!context) return;
-      scheduleDashboardTone(1180, context.currentTime + 0.005, 0.055, {
-        type: 'square',
-        volume: 0.34,
-        attack: 0
-      });
-    }
-
-    function playMasterCaution() {
-      if (!dashboardSoundEnabled) return;
-      const context = getDashboardAudioContext();
-      if (!context) return;
-
-      const firstPulseAt = context.currentTime + 0.015;
-      const pulseDuration = 0.145;
-      const pulseGap = 0.055;
-      const sirenPulses = [
-        [880, 520],
-        [520, 880],
-        [880, 520],
-        [520, 880],
-        [880, 520],
-        [520, 880]
-      ];
-
-      sirenPulses.forEach(([highPitch, lowPitch], index) => {
-        const startAt = firstPulseAt + index * (pulseDuration + pulseGap);
-        scheduleDashboardDualTone(highPitch, lowPitch, startAt, pulseDuration, 0.25);
-      });
-    }
-
-    function playImpactThudAndCrunch() {
-      if (!dashboardSoundEnabled) return;
-      const context = getDashboardAudioContext();
-      if (!context || !dashboardMasterGain) return;
-
-      try {
-        const now = context.currentTime + 0.005;
-
-        const thudOscillator = context.createOscillator();
-        const thudEnvelope = context.createGain();
-        thudOscillator.type = 'triangle';
-        thudOscillator.frequency.setValueAtTime(150, now);
-        thudOscillator.frequency.exponentialRampToValueAtTime(30, now + 0.3);
-        thudEnvelope.gain.setValueAtTime(0.52, now);
-        thudEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-        thudOscillator.connect(thudEnvelope);
-        thudEnvelope.connect(dashboardMasterGain);
-        registerDashboardAudioNode(thudOscillator, [thudEnvelope]);
-        thudOscillator.start(now);
-        thudOscillator.stop(now + 0.31);
-
-        const sampleCount = Math.max(1, Math.floor(context.sampleRate * 0.24));
-        const noiseBuffer = context.createBuffer(1, sampleCount, context.sampleRate);
-        const noiseData = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < sampleCount; i++) {
-          const fade = 1 - (i / sampleCount);
-          noiseData[i] = (Math.random() * 2 - 1) * fade;
-        }
-
-        const noiseSource = context.createBufferSource();
-        const crunchFilter = context.createBiquadFilter();
-        const crunchEnvelope = context.createGain();
-        noiseSource.buffer = noiseBuffer;
-        crunchFilter.type = 'bandpass';
-        crunchFilter.frequency.setValueAtTime(2100, now);
-        crunchFilter.Q.setValueAtTime(0.8, now);
-        crunchEnvelope.gain.setValueAtTime(0.0001, now);
-        crunchEnvelope.gain.exponentialRampToValueAtTime(0.105, now + 0.008);
-        crunchEnvelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.245);
-        noiseSource.connect(crunchFilter);
-        crunchFilter.connect(crunchEnvelope);
-        crunchEnvelope.connect(dashboardMasterGain);
-        registerDashboardAudioNode(noiseSource, [crunchFilter, crunchEnvelope]);
-        noiseSource.start(now);
-        noiseSource.stop(now + 0.25);
-      } catch (error) {
-        // Keep the dashboard usable if a browser audio device is unavailable.
-      }
-    }
-
-    function playSystemResetChime() {
-      if (!dashboardSoundEnabled) return;
-      const context = getDashboardAudioContext();
-      if (!context) return;
-      const startAt = context.currentTime + 0.02;
-      scheduleDashboardTone(523.25, startAt, 0.16, { type: 'sawtooth', volume: 0.22 });
-      scheduleDashboardTone(659.25, startAt + 0.14, 0.18, { type: 'sawtooth', volume: 0.22 });
-      scheduleDashboardTone(783.99, startAt + 0.29, 0.24, { type: 'sawtooth', volume: 0.24 });
-    }
-
-    function stopDashboardAudio() {
-      activeDashboardAudioNodes.forEach((node) => {
-        try { node.stop(); } catch (error) {}
-      });
-      activeDashboardAudioNodes.clear();
-    }
-
-    function toggleDashboardSound() {
-      dashboardSoundEnabled = !dashboardSoundEnabled;
-      const button = document.getElementById('soundToggleBtn');
-      button.textContent = dashboardSoundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
-      button.setAttribute('aria-pressed', String(dashboardSoundEnabled));
-
-      if (!dashboardSoundEnabled) {
-        stopDashboardAudio();
-        if (dashboardMasterGain && dashboardAudioContext) {
-          dashboardMasterGain.gain.setTargetAtTime(0, dashboardAudioContext.currentTime, 0.012);
-        }
-      } else {
-        getDashboardAudioContext();
-        if (dashboardMasterGain && dashboardAudioContext) {
-          dashboardMasterGain.gain.setTargetAtTime(DASHBOARD_MASTER_VOLUME, dashboardAudioContext.currentTime, 0.025);
-        }
-      }
-    }
-
-    function unlockDashboardAudio() {
-      getDashboardAudioContext();
-    }
-
-    document.addEventListener('pointerdown', unlockDashboardAudio, { once: true, capture: true });
-    document.addEventListener('keydown', unlockDashboardAudio, { once: true, capture: true });
-
-    document.addEventListener('click', (event) => {
-      const button = event.target.closest('button');
-      if (!button || button.id === 'soundToggleBtn') return;
-      if (button.id === 's1StartBtn' || button.classList.contains('btn-strike')) return;
-      if ((button.getAttribute('onclick') || '').includes('resetScreen1')) return;
-      playRadarClickBeep();
-    });
-    /* ================= NAVIGATION ================= */
-    function switchScreen(num) {
-      document.getElementById('screen1').classList.toggle('active', num === 1);
-      document.getElementById('screen2').classList.toggle('active', num === 2);
-      document.getElementById('navBtn1').classList.toggle('active', num === 1);
-      document.getElementById('navBtn2').classList.toggle('active', num === 2);
-    }
-
-    /* ================= LIVE CLOCK (SCREEN 1) ================= */
-    function updateClock() {
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const formatted = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-      document.getElementById('liveClock').textContent = formatted;
-    }
-
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    /* ================= SCREEN 1 LOGIC ================= */
-    const s1Components = [
-      { id: 'nose', name: 'NOSE', target: 96.4 },
-      { id: 'ftop', name: 'FUSELAGE TOP', target: 98.1 },
-      { id: 'fleft', name: 'FUSELAGE LEFT', target: 97.5 },
-      { id: 'fright', name: 'FUSELAGE RIGHT', target: 95.8 },
-      { id: 'flaps', name: 'FLAPS', target: 93.2 },
-      { id: 'elevators', name: 'ELEVATORS', target: 97.9 },
-      { id: 'stabilizers', name: 'STABILIZERS', target: 91.6 }
-    ];
-
-    let s1ScanTimer = null;
-    let s1Scanning = false;
-    let activeBirdStrike = null;
-    let isBirdStrikeActive = false;
-    let impactSequenceTimer = null;
-    let impactInProgress = false;
-
-    const strikeProfiles = {
-      nose: { label: 'Nose Radome', cardId: 'nose', health: 38, cracks: 3, shift: '+4.82 nm', peakG: '8.9 g', strain: '8,740 μɛ', x: '26%', y: '50%' },
-      leftwing: { label: 'Left Wing / Engine', cardId: 'fleft', health: 42, cracks: 4, shift: '+5.16 nm', peakG: '9.4 g', strain: '9,210 μɛ', x: '53%', y: '72%' },
-      rightwing: { label: 'Right Wing / Engine', cardId: 'fright', health: 41, cracks: 3, shift: '+4.67 nm', peakG: '9.1 g', strain: '8,960 μɛ', x: '53%', y: '28%' },
-      stabilizers: { label: 'Stabilizers', cardId: 'stabilizers', health: 46, cracks: 3, shift: '+4.31 nm', peakG: '8.7 g', strain: '8,610 μɛ', x: '70%', y: '50%' }
-    };
-
-    function renderScreen1Standby() {
-      const grid = document.getElementById('s1ComponentGrid');
-      grid.innerHTML = '';
-
-      s1Components.forEach((comp) => {
-        const card = document.createElement('div');
-        card.className = 'comp-card';
-        card.id = `s1-card-${comp.id}`;
-        card.innerHTML = `
-          <div class="comp-card-top">
-            <span class="comp-name">${comp.name}</span>
-            <span id="s1-pct-${comp.id}" class="comp-pct">--%</span>
-          </div>
-          <div class="comp-bar-mini">
-            <div id="s1-bar-${comp.id}" class="comp-bar-mini-fill" style="width: 0%;"></div>
-          </div>
-          <div class="comp-card-bottom">
-            <span id="s1-badge-${comp.id}" class="status-pill">AWAITING SCAN</span>
-            <span id="s1-cracks-${comp.id}" class="cracks-text">Cracks: 0</span>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-
-      const overall = document.createElement('div');
-      overall.className = 'overall-card';
-      overall.innerHTML = `
-        <div class="overall-label">OVERALL INTEGRITY</div>
-        <div id="s1OverallPct" class="overall-value">--%</div>
-        <div id="s1OverallSub" class="overall-sub">Waiting for diagnostic scan...</div>
-      `;
-      grid.appendChild(overall);
-    }
         function launchImpactProjectiles(profile, hazard) {
       const viewport = document.querySelector('#screen1 .viewport-black');
       const viewportRect = viewport.getBoundingClientRect();
@@ -2264,12 +1768,12 @@
       const width = viewport.clientWidth;
       const height = viewport.clientHeight;
       const rand = (min, max) => min + Math.random() * (max - min);
-      const edgeStart = (edge, spread) => {
-        if (edge === 'top') return { x: rand(8, width - 8), y: 6 + spread };
-        if (edge === 'right') return { x: width - 6, y: rand(8, height - 8) + spread };
-        if (edge === 'bottom') return { x: rand(8, width - 8), y: height - 6 + spread };
-        return { x: 6, y: rand(8, height - 8) + spread };
-      };
+      const leftEdgeX = -width * 0.05;
+      const verticalSpread = height * 0.08;
+      const leftEdgeStart = (verticalOffset = 0) => ({
+        x: leftEdgeX,
+        y: Math.min(height - 8, Math.max(8, targetY + verticalOffset))
+      });
       const addProjectile = (kind, start, endX, endY, angle = 0) => {
         const projectile = document.createElement('div');
         projectile.className = `impact-projectile ${kind}`;
@@ -2283,7 +1787,7 @@
         const visual = document.createElement('span');
         visual.className = `projectile-visual ${kind === 'bird' ? 'bird-silhouette' : kind === 'hail' ? 'hail-streak' : kind === 'debris' ? 'debris-fragment' : 'fod-bolt'}`;
         if (kind === 'bird') {
-          visual.innerHTML = '<svg class="bird-silhouette" viewBox="0 0 28 22" aria-hidden="true"><path d="M2 15 8 6l6 5 7-8 5 2-5 13-7-6-6 8z" /></svg>';
+          visual.innerHTML = '<svg class="bird-silhouette" viewBox="0 0 56 36" aria-hidden="true"><path class="bird-tail" d="M14 17 2 7 7 18 2 29 16 21Z"/><g class="bird-wing bird-wing-left"><path d="M27 18C23 11 17 4 8 2c4 7 8 12 16 17Z"/><path d="M20 14 12 5M23 17 15 8" fill="none" stroke="#0e7490" stroke-width="0.7"/></g><g class="bird-wing bird-wing-right"><path d="M27 18C23 25 17 32 8 34c4-7 8-12 16-17Z"/><path d="M20 22 12 31M23 19 15 28" fill="none" stroke="#0e7490" stroke-width="0.7"/></g><path class="bird-body" d="M10 18c8-5 17-6 27-3l9 1 7 2-7 2-9 1c-10 3-19 2-27-3Z"/><circle cx="43" cy="15" r="1" fill="#082f49"/></svg>';
         }
         projectile.appendChild(visual);
         layer.appendChild(projectile);
@@ -2291,32 +1795,27 @@
       };
 
       layer.querySelectorAll('.impact-burst').forEach((burst) => burst.remove());
-      const edgeOptions = ['left', 'top', 'right', 'bottom'];
 
       if (hazard === 'bird') {
-        [-7, 0, 7].forEach((offset, index) => {
-          const start = edgeStart('left', (index - 1) * 9);
-          addProjectile('bird', start, targetX + offset, targetY + offset * 0.28);
+        [-verticalSpread * 0.75, 0, verticalSpread * 0.75].forEach((offset) => {
+          const start = leftEdgeStart(offset);
+          addProjectile('bird', start, targetX, targetY);
         });
       } else if (hazard === 'hail') {
-        for (let index = 0; index < 7; index++) {
-          const edge = edgeOptions[index % edgeOptions.length];
-          const start = edgeStart(edge, rand(-18, 18));
-          const offsetX = rand(-9, 9);
-          const offsetY = rand(-8, 8);
-          const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
-          addProjectile('hail', start, targetX, targetY, angle);
+        for (let index = 0; index < 8; index++) {
+          const verticalOffset = rand(-verticalSpread, verticalSpread);
+          const start = leftEdgeStart(verticalOffset);
+          addProjectile('hail', start, targetX, targetY, 0);
         }
       } else if (hazard === 'debris') {
         for (let index = 0; index < 4; index++) {
-          const edge = edgeOptions[index % edgeOptions.length];
-          const start = edgeStart(edge, rand(-16, 16));
+          const verticalOffset = rand(-verticalSpread, verticalSpread);
+          const start = leftEdgeStart(verticalOffset);
           addProjectile('debris', start, targetX, targetY, rand(0, 360));
         }
       } else {
-        const start = edgeStart('left', 0);
-        const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
-        addProjectile('fod', start, targetX, targetY, angle);
+        const start = leftEdgeStart(0);
+        addProjectile('fod', start, targetX, targetY, 0);
       }
 
       return { x: targetX, y: targetY };
@@ -2419,7 +1918,7 @@
         impactInProgress = false;
         impactSequenceTimer = null;
         impactButton.disabled = false;
-      }, 700);
+      }, 750);
     }
     function updateS1StrikeBeaconVisibility(imageSrc = document.getElementById('s1PlaneImg').getAttribute('src')) {
       const activeImage = imageSrc.split('/').pop().split('?')[0];
