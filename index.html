@@ -439,6 +439,24 @@
       cursor: pointer;
     }
 
+    .hazard-select {
+      min-width: 138px;
+      background: #0b1426;
+      color: #a5f3fc;
+      border: 1px solid #1f4f73;
+      border-radius: 3px;
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      cursor: pointer;
+    }
+
+    .hazard-select:focus-visible {
+      outline: 2px solid var(--cyan-bright);
+      outline-offset: 2px;
+    }
+
     .zone-select:focus-visible,
     .btn-strike:focus-visible {
       outline: 2px solid #fca5a5;
@@ -741,6 +759,142 @@
     .scan-laser.scanning {
       opacity: 1;
       animation: laserSweep 1.6s ease-in-out infinite;
+    }
+
+    .impact-projectile-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .impact-projectile {
+      position: absolute;
+      left: var(--start-x);
+      top: var(--start-y);
+      width: 24px;
+      height: 24px;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: projectileFlight 0.7s cubic-bezier(0.2, 0.72, 0.32, 1) forwards;
+    }
+
+    @keyframes projectileFlight {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0);
+      }
+      5% { opacity: 1; }
+      86% { opacity: 1; }
+      100% {
+        opacity: 0.18;
+        transform: translate3d(var(--travel-x), var(--travel-y), 0);
+      }
+    }
+
+    .projectile-visual {
+      position: absolute;
+      inset: 0;
+      display: block;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .impact-projectile.bird { color: #67e8f9; }
+
+    .bird-silhouette {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .bird-silhouette path {
+      fill: rgba(8, 47, 73, 0.72);
+      stroke: #67e8f9;
+      stroke-width: 1.7;
+      stroke-linejoin: round;
+    }
+
+    .impact-projectile.hail {
+      width: 34px;
+      height: 5px;
+      color: #a5f3fc;
+    }
+
+    .hail-streak {
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, #fff 36%, #67e8f9 74%, transparent);
+      box-shadow: 0 0 8px #67e8f9;
+      transform: rotate(var(--streak-angle, -18deg));
+    }
+
+    .impact-projectile.debris {
+      width: 19px;
+      height: 19px;
+      color: #fbbf24;
+    }
+
+    .debris-fragment {
+      background: linear-gradient(135deg, #fde68a, #f59e0b 55%, #92400e);
+      clip-path: polygon(50% 0, 79% 13%, 100% 56%, 67% 72%, 59% 100%, 24% 79%, 0 44%, 31% 31%);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+      animation: debrisSpin 0.7s linear infinite;
+    }
+
+    @keyframes debrisSpin {
+      to { transform: rotate(360deg) scale(0.88); }
+    }
+
+    .impact-projectile.fod {
+      width: 40px;
+      height: 6px;
+      color: #fbbf24;
+    }
+
+    .fod-bolt {
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, #fbbf24 45%, #fff 82%, transparent);
+      box-shadow: 0 0 9px #fbbf24, 0 0 16px #22d3ee;
+      transform: rotate(var(--streak-angle, 0deg));
+    }
+
+    .impact-burst {
+      position: absolute;
+      left: var(--impact-x);
+      top: var(--impact-y);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.18);
+      background: radial-gradient(circle, rgba(255,255,255,0.98) 0 5%, rgba(251,191,36,0.95) 11%, rgba(239,68,68,0.75) 24%, rgba(239,68,68,0.2) 48%, transparent 70%);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.8);
+      animation: impactBurst 0.55s ease-out forwards;
+    }
+
+    .impact-burst::before,
+    .impact-burst::after {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      animation: impactRing 0.55s ease-out forwards;
+    }
+
+    .impact-burst::after {
+      inset: 0;
+      border-color: rgba(34, 211, 238, 0.9);
+      animation-delay: 0.04s;
+    }
+
+    @keyframes impactBurst {
+      35% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
+    }
+
+    @keyframes impactRing {
+      0% { opacity: 0.9; transform: scale(0.3); }
+      100% { opacity: 0; transform: scale(1.9); }
     }
 
     @keyframes laserSweep {
@@ -1646,7 +1800,13 @@
             <option value="rightwing">Right Wing / Engine</option>
             <option value="stabilizers">Stabilizers</option>
           </select>
-          <button class="btn-strike" onclick="simulateBirdStrike()">SIMULATE IMPACT DAMAGE</button>
+          <select id="impactHazard" class="hazard-select" aria-label="Select impact hazard">
+            <option value="bird">Bird Strike</option>
+            <option value="hail">Hailstorm</option>
+            <option value="debris">Debris</option>
+            <option value="fod">FOD (Foreign Object Damage)</option>
+          </select>
+          <button id="impactSimulationBtn" class="btn-strike" onclick="simulateBirdStrike()">SIMULATE IMPACT DAMAGE</button>
         </div>
       </div>
     </section>
@@ -1663,6 +1823,7 @@
             <div class="bracket bl"></div>
             <div class="bracket br"></div>
             <div id="s1Laser" class="scan-laser"></div>
+            <div id="s1ProjectileLayer" class="impact-projectile-layer" aria-hidden="true"></div>
             <div id="s1AircraftWrap" class="aircraft-image-wrap">
               <img id="s1PlaneImg" src="plane_top.png" alt="Airbus A350-900 Wireframe" />
               <div id="s1StrikeBeacon" class="alert-beacon" aria-label="Bird strike impact location"></div>
@@ -2050,6 +2211,8 @@
     let s1Scanning = false;
     let activeBirdStrike = null;
     let isBirdStrikeActive = false;
+    let impactSequenceTimer = null;
+    let impactInProgress = false;
 
     const strikeProfiles = {
       nose: { label: 'Nose Radome', cardId: 'nose', health: 38, cracks: 3, shift: '+4.82 nm', peakG: '8.9 g', strain: '8,740 μɛ', x: '26%', y: '50%' },
@@ -2091,10 +2254,83 @@
       `;
       grid.appendChild(overall);
     }
+        function launchImpactProjectiles(profile, hazard) {
+      const viewport = document.querySelector('#screen1 .viewport-black');
+      const viewportRect = viewport.getBoundingClientRect();
+      const aircraftRect = document.getElementById('s1AircraftWrap').getBoundingClientRect();
+      const layer = document.getElementById('s1ProjectileLayer');
+      const targetX = aircraftRect.left - viewportRect.left + aircraftRect.width * (parseFloat(profile.x) / 100);
+      const targetY = aircraftRect.top - viewportRect.top + aircraftRect.height * (parseFloat(profile.y) / 100);
+      const width = viewport.clientWidth;
+      const height = viewport.clientHeight;
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const edgeStart = (edge, spread) => {
+        if (edge === 'top') return { x: rand(8, width - 8), y: 6 + spread };
+        if (edge === 'right') return { x: width - 6, y: rand(8, height - 8) + spread };
+        if (edge === 'bottom') return { x: rand(8, width - 8), y: height - 6 + spread };
+        return { x: 6, y: rand(8, height - 8) + spread };
+      };
+      const addProjectile = (kind, start, endX, endY, angle = 0) => {
+        const projectile = document.createElement('div');
+        projectile.className = `impact-projectile ${kind}`;
+        const size = kind === 'hail' ? { width: 34, height: 5 } : kind === 'fod' ? { width: 40, height: 6 } : kind === 'debris' ? { width: 19, height: 19 } : { width: 24, height: 24 };
+        projectile.style.setProperty('--start-x', `${start.x - size.width / 2}px`);
+        projectile.style.setProperty('--start-y', `${start.y - size.height / 2}px`);
+        projectile.style.setProperty('--travel-x', `${endX - start.x}px`);
+        projectile.style.setProperty('--travel-y', `${endY - start.y}px`);
+        projectile.style.setProperty('--streak-angle', `${angle}deg`);
 
-    function simulateBirdStrike() {
-      const profile = strikeProfiles[document.getElementById('strikeZone').value];
-      if (!profile) return;
+        const visual = document.createElement('span');
+        visual.className = `projectile-visual ${kind === 'bird' ? 'bird-silhouette' : kind === 'hail' ? 'hail-streak' : kind === 'debris' ? 'debris-fragment' : 'fod-bolt'}`;
+        if (kind === 'bird') {
+          visual.innerHTML = '<svg class="bird-silhouette" viewBox="0 0 28 22" aria-hidden="true"><path d="M2 15 8 6l6 5 7-8 5 2-5 13-7-6-6 8z" /></svg>';
+        }
+        projectile.appendChild(visual);
+        layer.appendChild(projectile);
+        window.setTimeout(() => projectile.remove(), 850);
+      };
+
+      layer.querySelectorAll('.impact-burst').forEach((burst) => burst.remove());
+      const edgeOptions = ['left', 'top', 'right', 'bottom'];
+
+      if (hazard === 'bird') {
+        [-7, 0, 7].forEach((offset, index) => {
+          const start = edgeStart('left', (index - 1) * 9);
+          addProjectile('bird', start, targetX + offset, targetY + offset * 0.28);
+        });
+      } else if (hazard === 'hail') {
+        for (let index = 0; index < 7; index++) {
+          const edge = edgeOptions[index % edgeOptions.length];
+          const start = edgeStart(edge, rand(-18, 18));
+          const offsetX = rand(-9, 9);
+          const offsetY = rand(-8, 8);
+          const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
+          addProjectile('hail', start, targetX, targetY, angle);
+        }
+      } else if (hazard === 'debris') {
+        for (let index = 0; index < 4; index++) {
+          const edge = edgeOptions[index % edgeOptions.length];
+          const start = edgeStart(edge, rand(-16, 16));
+          addProjectile('debris', start, targetX, targetY, rand(0, 360));
+        }
+      } else {
+        const start = edgeStart('left', 0);
+        const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
+        addProjectile('fod', start, targetX, targetY, angle);
+      }
+
+      return { x: targetX, y: targetY };
+    }
+
+    function applyImpactDamage(profile, hazard, impactPoint) {
+      const hazardNames = {
+        bird: 'BIRD STRIKE',
+        hail: 'HAILSTORM',
+        debris: 'DEBRIS',
+        fod: 'FOD'
+      };
+      const hazardName = hazardNames[hazard] || 'BIRD STRIKE';
+
       playImpactThudAndCrunch();
       playMasterCaution();
 
@@ -2114,8 +2350,8 @@
       const alertTelemetry = document.getElementById('s1AlertTelemetry');
 
       banner.className = 's1-banner critical';
-      alertTitle.textContent = '⚠️ CRITICAL ALERT: BIRD STRIKE DETECTED ON ' + profile.label.toUpperCase() + ' — STRUCTURAL INTEGRITY COMPROMISED';
-      alertTelemetry.textContent = 'DAMAGE LEVEL: SEVERE (62% Loss)  |  FBG SHIFT: +5.16 nm  |  CRACKS: 4  |  ACTION: IMMEDIATE POST-LANDING ULTRASONIC INSPECTION';
+      alertTitle.textContent = `⚠️ CRITICAL ${hazardName} IMPACT DETECTED ON ${profile.label.toUpperCase()} — STRUCTURAL INTEGRITY COMPROMISED`;
+      alertTelemetry.textContent = `DAMAGE LEVEL: SEVERE (62% Loss)  |  HAZARD: ${hazardName}  |  FBG SHIFT: +5.16 nm  |  CRACKS: 4  |  ACTION: IMMEDIATE POST-LANDING ULTRASONIC INSPECTION`;
       alertTelemetry.hidden = false;
 
       document.getElementById('screen1').classList.add('alert-active');
@@ -2127,6 +2363,13 @@
       aircraftWrap.style.setProperty('--beacon-x', profile.x);
       aircraftWrap.style.setProperty('--beacon-y', profile.y);
       updateS1StrikeBeaconVisibility();
+
+      const burst = document.createElement('div');
+      burst.className = 'impact-burst';
+      burst.style.setProperty('--impact-x', `${impactPoint.x}px`);
+      burst.style.setProperty('--impact-y', `${impactPoint.y}px`);
+      document.getElementById('s1ProjectileLayer').appendChild(burst);
+      window.setTimeout(() => burst.remove(), 650);
 
       const card = document.getElementById('s1-card-' + profile.cardId);
       const pct = document.getElementById('s1-pct-' + profile.cardId);
@@ -2156,9 +2399,28 @@
       document.getElementById('s1OverallPct').textContent = 'CRITICAL';
       document.getElementById('s1OverallPct').classList.remove('ready');
       document.getElementById('s1OverallSub').textContent = '46%';
-      document.getElementById('s1ScannerCaption').textContent = 'Impact location highlighted: ' + profile.label + '. Simulated structural response is active.';
+      document.getElementById('s1ScannerCaption').textContent = `${hazardName} impact location highlighted: ${profile.label}. Simulated structural response is active.`;
     }
 
+    function simulateBirdStrike() {
+      if (impactInProgress) return;
+      const profile = strikeProfiles[document.getElementById('strikeZone').value];
+      const hazard = document.getElementById('impactHazard').value;
+      if (!profile) return;
+
+      impactInProgress = true;
+      const impactButton = document.getElementById('impactSimulationBtn');
+      impactButton.disabled = true;
+      const impactPoint = launchImpactProjectiles(profile, hazard);
+
+      if (impactSequenceTimer) clearTimeout(impactSequenceTimer);
+      impactSequenceTimer = window.setTimeout(() => {
+        applyImpactDamage(profile, hazard, impactPoint);
+        impactInProgress = false;
+        impactSequenceTimer = null;
+        impactButton.disabled = false;
+      }, 700);
+    }
     function updateS1StrikeBeaconVisibility(imageSrc = document.getElementById('s1PlaneImg').getAttribute('src')) {
       const activeImage = imageSrc.split('/').pop().split('?')[0];
       const beacon = document.getElementById('s1StrikeBeacon');
@@ -2268,6 +2530,13 @@
       s1Scanning = false;
       activeBirdStrike = null;
       isBirdStrikeActive = false;
+      impactInProgress = false;
+      if (impactSequenceTimer) {
+        clearTimeout(impactSequenceTimer);
+        impactSequenceTimer = null;
+      }
+      document.getElementById('impactSimulationBtn').disabled = false;
+      document.getElementById('s1ProjectileLayer').innerHTML = '';
 
       document.getElementById('screen1').classList.remove('alert-active');
       const viewport = document.querySelector('#screen1 .viewport-black');
