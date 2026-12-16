@@ -428,7 +428,7 @@
     }
 
     .zone-select {
-      min-width: 162px;
+      min-width: 156px;
       background: #101c33;
       color: #e2e8f0;
       border: 1px solid #3b4b68;
@@ -440,7 +440,7 @@
     }
 
     .hazard-select {
-      min-width: 138px;
+      min-width: 152px;
       background: #0b1426;
       color: #a5f3fc;
       border: 1px solid #1f4f73;
@@ -761,6 +761,7 @@
       animation: laserSweep 1.6s ease-in-out infinite;
     }
 
+    /* ================= REALISTIC HAZARD PROJECTILES (LEFT -> PLANE) ================= */
     .impact-projectile-layer {
       position: absolute;
       inset: 0;
@@ -773,101 +774,91 @@
       position: absolute;
       left: var(--start-x);
       top: var(--start-y);
-      width: 24px;
-      height: 24px;
+      width: var(--proj-w, 36px);
+      height: var(--proj-h, 36px);
       opacity: 0;
       will-change: transform, opacity;
-      animation: projectileFlight 0.7s cubic-bezier(0.2, 0.72, 0.32, 1) forwards;
+      animation: projectileFlight var(--flight-dur, 0.72s) cubic-bezier(0.22, 0.68, 0.36, 1) var(--flight-delay, 0s) forwards;
     }
 
     @keyframes projectileFlight {
       0% {
         opacity: 0;
-        transform: translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0) scale(0.92);
       }
-      5% { opacity: 1; }
-      86% { opacity: 1; }
+      8% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
       100% {
-        opacity: 0.18;
-        transform: translate3d(var(--travel-x), var(--travel-y), 0);
+        opacity: 0;
+        transform: translate3d(var(--travel-x), var(--travel-y), 0) scale(1.04);
       }
     }
 
-    .projectile-visual {
-      position: absolute;
-      inset: 0;
-      display: block;
-      filter: drop-shadow(0 0 6px currentColor);
-    }
-
-    .impact-projectile.bird { color: #67e8f9; }
-
-    .bird-silhouette {
+    .projectile-svg {
       width: 100%;
       height: 100%;
+      display: block;
       overflow: visible;
     }
 
-    .bird-silhouette path {
-      fill: rgba(8, 47, 73, 0.72);
-      stroke: #67e8f9;
-      stroke-width: 1.7;
-      stroke-linejoin: round;
+    /* 1. Realistic Bird Wing Flapping */
+    .bird-entity {
+      filter: drop-shadow(0 0 6px rgba(148, 163, 184, 0.55));
+    }
+    .bird-wing-top {
+      transform-origin: 20px 18px;
+      animation: wingFlapTop 0.16s ease-in-out infinite alternate;
+    }
+    .bird-wing-bottom {
+      transform-origin: 20px 20px;
+      animation: wingFlapBottom 0.16s ease-in-out infinite alternate;
+    }
+    @keyframes wingFlapTop {
+      0% { transform: scaleY(1) rotate(-4deg); }
+      100% { transform: scaleY(0.35) rotate(12deg); }
+    }
+    @keyframes wingFlapBottom {
+      0% { transform: scaleY(0.4) rotate(-10deg); }
+      100% { transform: scaleY(1) rotate(6deg); }
     }
 
-    .impact-projectile.hail {
-      width: 34px;
-      height: 5px;
-      color: #a5f3fc;
-    }
-
-    .hail-streak {
-      border-radius: 50%;
-      background: linear-gradient(90deg, transparent, #fff 36%, #67e8f9 74%, transparent);
-      box-shadow: 0 0 8px #67e8f9;
-      transform: rotate(var(--streak-angle, -18deg));
-    }
-
-    .impact-projectile.debris {
-      width: 19px;
-      height: 19px;
-      color: #fbbf24;
-    }
-
-    .debris-fragment {
-      background: linear-gradient(135deg, #fde68a, #f59e0b 55%, #92400e);
-      clip-path: polygon(50% 0, 79% 13%, 100% 56%, 67% 72%, 59% 100%, 24% 79%, 0 44%, 31% 31%);
-      box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
-      animation: debrisSpin 0.7s linear infinite;
-    }
-
-    @keyframes debrisSpin {
-      to { transform: rotate(360deg) scale(0.88); }
-    }
-
-    .impact-projectile.fod {
-      width: 40px;
-      height: 6px;
-      color: #fbbf24;
-    }
-
-    .fod-bolt {
-      border-radius: 50%;
-      background: linear-gradient(90deg, transparent, #fbbf24 45%, #fff 82%, transparent);
-      box-shadow: 0 0 9px #fbbf24, 0 0 16px #22d3ee;
+    /* 2. Realistic Hailstone Ice Chunks */
+    .hail-entity {
+      filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.9));
       transform: rotate(var(--streak-angle, 0deg));
+    }
+
+    /* 3. Tumbling Structural Debris */
+    .debris-entity {
+      filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.75));
+      animation: hazardTumble var(--spin-dur, 0.45s) linear infinite;
+    }
+
+    /* 4. High-Speed Metallic FOD Bolt & Washer */
+    .fod-entity {
+      filter: drop-shadow(0 0 8px rgba(226, 232, 240, 0.85));
+      animation: hazardTumble 0.28s linear infinite;
+    }
+
+    @keyframes hazardTumble {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
 
     .impact-burst {
       position: absolute;
       left: var(--impact-x);
       top: var(--impact-y);
-      width: 48px;
-      height: 48px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       transform: translate(-50%, -50%) scale(0.18);
-      background: radial-gradient(circle, rgba(255,255,255,0.98) 0 5%, rgba(251,191,36,0.95) 11%, rgba(239,68,68,0.75) 24%, rgba(239,68,68,0.2) 48%, transparent 70%);
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.8);
+      background: radial-gradient(circle, rgba(255,255,255,0.98) 0 6%, rgba(251,191,36,0.95) 14%, rgba(239,68,68,0.78) 28%, rgba(239,68,68,0.2) 52%, transparent 72%);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.85);
       animation: impactBurst 0.55s ease-out forwards;
     }
 
@@ -888,13 +879,13 @@
     }
 
     @keyframes impactBurst {
-      35% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
+      35% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
     }
 
     @keyframes impactRing {
       0% { opacity: 0.9; transform: scale(0.3); }
-      100% { opacity: 0; transform: scale(1.9); }
+      100% { opacity: 0; transform: scale(1.95); }
     }
 
     @keyframes laserSweep {
@@ -1794,7 +1785,7 @@
           <button class="btn-dark" onclick="resetScreen1()">
             <span>&#8634;</span> RESET SYSTEM
           </button>
-          <select id="strikeZone" class="zone-select" aria-label="Select bird strike zone">
+          <select id="strikeZone" class="zone-select" aria-label="Select impact zone">
             <option value="nose">Nose Radome</option>
             <option value="leftwing">Left Wing / Engine</option>
             <option value="rightwing">Right Wing / Engine</option>
@@ -1826,7 +1817,7 @@
             <div id="s1ProjectileLayer" class="impact-projectile-layer" aria-hidden="true"></div>
             <div id="s1AircraftWrap" class="aircraft-image-wrap">
               <img id="s1PlaneImg" src="plane_top.png" alt="Airbus A350-900 Wireframe" />
-              <div id="s1StrikeBeacon" class="alert-beacon" aria-label="Bird strike impact location"></div>
+              <div id="s1StrikeBeacon" class="alert-beacon" aria-label="Impact location"></div>
             </div>
           </div>
           <div id="s1FbgSpectrum" class="fbg-spectrum" aria-live="polite">
@@ -2001,9 +1992,7 @@
         registerDashboardAudioNode(oscillator, [envelope]);
         oscillator.start(startAt);
         oscillator.stop(endAt + 0.01);
-      } catch (error) {
-        // Audio is optional; an unsupported or interrupted device must not break the dashboard.
-      }
+      } catch (error) {}
     }
 
     function scheduleDashboardDualTone(startFrequency, endFrequency, startAt, duration, volume = 0.25) {
@@ -2027,7 +2016,6 @@
           oscillator.frequency.setValueAtTime(startFrequency + voice.detune, startAt);
           oscillator.frequency.exponentialRampToValueAtTime(voiceEndFrequency, endAt);
 
-          // Immediate onset, then a short hard cutoff for a sharp, staccato alarm pulse.
           envelope.gain.setValueAtTime(volume, startAt);
           envelope.gain.setValueAtTime(volume, Math.max(startAt, endAt - 0.015));
           envelope.gain.exponentialRampToValueAtTime(0.0001, endAt);
@@ -2038,9 +2026,7 @@
           oscillator.start(startAt);
           oscillator.stop(endAt + 0.01);
         });
-      } catch (error) {
-        // Keep the dashboard usable if a browser audio device is unavailable.
-      }
+      } catch (error) {}
     }
 
     function playRadarClickBeep() {
@@ -2122,9 +2108,7 @@
         registerDashboardAudioNode(noiseSource, [crunchFilter, crunchEnvelope]);
         noiseSource.start(now);
         noiseSource.stop(now + 0.25);
-      } catch (error) {
-        // Keep the dashboard usable if a browser audio device is unavailable.
-      }
+      } catch (error) {}
     }
 
     function playSystemResetChime() {
@@ -2177,6 +2161,7 @@
       if ((button.getAttribute('onclick') || '').includes('resetScreen1')) return;
       playRadarClickBeep();
     });
+
     /* ================= NAVIGATION ================= */
     function switchScreen(num) {
       document.getElementById('screen1').classList.toggle('active', num === 1);
@@ -2254,82 +2239,254 @@
       `;
       grid.appendChild(overall);
     }
-        function launchImpactProjectiles(profile, hazard) {
+
+    /* ================= REALISTIC SVG HAZARD GENERATORS ================= */
+    function getRealisticHazardSVG(hazard, idx) {
+      if (hazard === 'bird') {
+        // Realistic flying bird side/top profile with animated flapping wings (facing right -> plane)
+        return `
+          <svg class="projectile-svg bird-entity" viewBox="0 0 44 36" aria-hidden="true">
+            <defs>
+              <linearGradient id="birdBodyGrad${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="65%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#f8fafc"/>
+              </linearGradient>
+              <linearGradient id="wingGrad${idx}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="70%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#f1f5f9"/>
+              </linearGradient>
+            </defs>
+            <!-- Tail feathers -->
+            <polygon points="3,18 11,15 11,21" fill="#475569"/>
+            <!-- Back Wing -->
+            <path class="bird-wing-top" d="M18,17 C14,6 8,2 6,4 C11,9 13,14 15,17 Z" fill="url(#wingGrad${idx})" stroke="#94a3b8" stroke-width="0.6"/>
+            <!-- Streamlined Bird Torso & Head -->
+            <path d="M10,18 C14,14.5 24,14.5 31,16.5 C34,16 36.5,16.5 38,18 C36,19.8 33.5,20 30.5,19.8 C24,21.5 14,21 10,18 Z" fill="url(#birdBodyGrad${idx})"/>
+            <!-- Beak -->
+            <polygon points="37.5,17.2 43,18.2 37.5,19.2" fill="#f59e0b"/>
+            <!-- Eye -->
+            <circle cx="35.2" cy="17.6" r="0.85" fill="#0f172a"/>
+            <!-- Foreground Wing -->
+            <path class="bird-wing-bottom" d="M21,19 C17,28 11,33 9,31 C13,26 15,22 17,19 Z" fill="url(#wingGrad${idx})" stroke="#e2e8f0" stroke-width="0.7"/>
+          </svg>
+        `;
+      }
+
+      if (hazard === 'hail') {
+        // Jagged translucent ice hailstone with icy wind/slipstream trail
+        return `
+          <svg class="projectile-svg hail-entity" viewBox="0 0 64 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="hailTrail${idx}" x1="0%" y1="50%" x2="100%" y2="50%">
+                <stop offset="0%" stop-color="rgba(186,230,253,0)"/>
+                <stop offset="70%" stop-color="rgba(186,230,253,0.45)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0.9)"/>
+              </linearGradient>
+              <radialGradient id="iceCore${idx}" cx="65%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="50%" stop-color="#bae6fd"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </radialGradient>
+            </defs>
+            <!-- Freezing wind streak -->
+            <polygon points="0,12 46,6 46,18" fill="url(#hailTrail${idx})"/>
+            <line x1="8" y1="8" x2="42" y2="8" stroke="rgba(224,242,254,0.6)" stroke-width="1"/>
+            <line x1="14" y1="16" x2="44" y2="16" stroke="rgba(224,242,254,0.5)" stroke-width="1"/>
+            <!-- Faceted Ice Stone -->
+            <polygon points="45,6 52,4 59,8 61,13 56,19 48,19 43,14" fill="url(#iceCore${idx})" stroke="#ffffff" stroke-width="0.9"/>
+            <!-- Internal Ice Fracture Facets -->
+            <polyline points="48,7 53,12 59,9" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
+            <line x1="53" y1="12" x2="51" y2="18" stroke="rgba(255,255,255,0.75)" stroke-width="0.8"/>
+          </svg>
+        `;
+      }
+
+      if (hazard === 'debris') {
+        // Twisted jagged metal/composite aircraft debris panel with rivets & scorched edge
+        return `
+          <svg class="projectile-svg debris-entity" viewBox="0 0 34 34" aria-hidden="true">
+            <defs>
+              <linearGradient id="metalDebris${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e2e8f0"/>
+                <stop offset="45%" stop-color="#94a3b8"/>
+                <stop offset="80%" stop-color="#475569"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <!-- Torn jagged panel -->
+            <polygon points="5,8 16,3 29,7 25,16 31,24 19,30 11,25 3,28 7,17" fill="url(#metalDebris${idx})" stroke="#f8fafc" stroke-width="0.8"/>
+            <!-- Bent crease line -->
+            <polyline points="16,3 14,16 19,30" fill="none" stroke="#1e293b" stroke-width="1.1"/>
+            <polyline points="17,4 15,16 20,29" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="0.7"/>
+            <!-- Rivet holes -->
+            <circle cx="10" cy="11" r="1.1" fill="#0f172a"/>
+            <circle cx="22" cy="10" r="1.1" fill="#0f172a"/>
+            <circle cx="23" cy="22" r="1.1" fill="#0f172a"/>
+            <circle cx="9" cy="22" r="1.1" fill="#0f172a"/>
+          </svg>
+        `;
+      }
+
+      // FOD: Realistic machined titanium/steel hex bolt, threaded shaft, and washer
+      return `
+        <svg class="projectile-svg fod-entity" viewBox="0 0 42 26" aria-hidden="true">
+          <defs>
+            <linearGradient id="steelGrad${idx}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="45%" stop-color="#94a3b8"/>
+              <stop offset="85%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+          </defs>
+          <!-- Threaded Bolt Shaft -->
+          <rect x="13" y="9.5" width="24" height="7" rx="1" fill="url(#steelGrad${idx})" stroke="#475569" stroke-width="0.6"/>
+          <!-- Screw Threads -->
+          <g stroke="#1e293b" stroke-width="1.1">
+            <line x1="18" y1="9.5" x2="16.5" y2="16.5"/>
+            <line x1="21.5" y1="9.5" x2="20" y2="16.5"/>
+            <line x1="25" y1="9.5" x2="23.5" y2="16.5"/>
+            <line x1="28.5" y1="9.5" x2="27" y2="16.5"/>
+            <line x1="32" y1="9.5" x2="30.5" y2="16.5"/>
+            <line x1="35.5" y1="9.5" x2="34" y2="16.5"/>
+          </g>
+          <!-- Washer -->
+          <rect x="11.5" y="5.5" width="2.5" height="15" rx="0.8" fill="#e2e8f0" stroke="#334155" stroke-width="0.6"/>
+          <!-- Hex Bolt Head -->
+          <rect x="4" y="6.5" width="7.5" height="13" rx="1.2" fill="url(#steelGrad${idx})" stroke="#f8fafc" stroke-width="0.7"/>
+          <line x1="4" y1="10.5" x2="11.5" y2="10.5" stroke="#475569" stroke-width="0.8"/>
+          <line x1="4" y1="15.5" x2="11.5" y2="15.5" stroke="#475569" stroke-width="0.8"/>
+        </svg>
+      `;
+    }
+
+    function launchImpactProjectiles(profile, hazard) {
+      // Switch to top view immediately so the left-to-plane animation and beacon align accurately
+      const planeImg = document.getElementById('s1PlaneImg');
+      if (!planeImg.getAttribute('src').includes('plane_top.png')) {
+        planeImg.src = 'plane_top.png';
+      }
+
       const viewport = document.querySelector('#screen1 .viewport-black');
       const viewportRect = viewport.getBoundingClientRect();
       const aircraftRect = document.getElementById('s1AircraftWrap').getBoundingClientRect();
       const layer = document.getElementById('s1ProjectileLayer');
+
       const targetX = aircraftRect.left - viewportRect.left + aircraftRect.width * (parseFloat(profile.x) / 100);
       const targetY = aircraftRect.top - viewportRect.top + aircraftRect.height * (parseFloat(profile.y) / 100);
-      const width = viewport.clientWidth;
       const height = viewport.clientHeight;
       const rand = (min, max) => min + Math.random() * (max - min);
-      const edgeStart = (edge, spread) => {
-        if (edge === 'top') return { x: rand(8, width - 8), y: 6 + spread };
-        if (edge === 'right') return { x: width - 6, y: rand(8, height - 8) + spread };
-        if (edge === 'bottom') return { x: rand(8, width - 8), y: height - 6 + spread };
-        return { x: 6, y: rand(8, height - 8) + spread };
-      };
-      const addProjectile = (kind, start, endX, endY, angle = 0) => {
+
+      // Always spawn from the LEFT edge so hazards fly toward the left-facing aircraft nose
+      const leftEdgeStart = (offsetY = 0) => ({
+        x: -24,
+        y: Math.max(16, Math.min(height - 16, targetY + offsetY))
+      });
+
+      const addProjectile = (kind, start, endX, endY, opts = {}) => {
         const projectile = document.createElement('div');
         projectile.className = `impact-projectile ${kind}`;
-        const size = kind === 'hail' ? { width: 34, height: 5 } : kind === 'fod' ? { width: 40, height: 6 } : kind === 'debris' ? { width: 19, height: 19 } : { width: 24, height: 24 };
-        projectile.style.setProperty('--start-x', `${start.x - size.width / 2}px`);
-        projectile.style.setProperty('--start-y', `${start.y - size.height / 2}px`);
+        const w = opts.w || 36;
+        const h = opts.h || 36;
+        const dur = opts.dur || 0.72;
+        const delay = opts.delay || 0;
+        const angle = opts.angle ?? (Math.atan2(endY - start.y, endX - start.x) * 180 / Math.PI);
+
+        projectile.style.setProperty('--proj-w', `${w}px`);
+        projectile.style.setProperty('--proj-h', `${h}px`);
+        projectile.style.setProperty('--start-x', `${start.x - w / 2}px`);
+        projectile.style.setProperty('--start-y', `${start.y - h / 2}px`);
         projectile.style.setProperty('--travel-x', `${endX - start.x}px`);
         projectile.style.setProperty('--travel-y', `${endY - start.y}px`);
+        projectile.style.setProperty('--flight-dur', `${dur}s`);
+        projectile.style.setProperty('--flight-delay', `${delay}s`);
         projectile.style.setProperty('--streak-angle', `${angle}deg`);
+        projectile.style.setProperty('--spin-dur', `${opts.spinDur || 0.4}s`);
 
-        const visual = document.createElement('span');
-        visual.className = `projectile-visual ${kind === 'bird' ? 'bird-silhouette' : kind === 'hail' ? 'hail-streak' : kind === 'debris' ? 'debris-fragment' : 'fod-bolt'}`;
-        if (kind === 'bird') {
-          visual.innerHTML = '<svg class="bird-silhouette" viewBox="0 0 28 22" aria-hidden="true"><path d="M2 15 8 6l6 5 7-8 5 2-5 13-7-6-6 8z" /></svg>';
-        }
-        projectile.appendChild(visual);
+        projectile.innerHTML = getRealisticHazardSVG(kind, opts.idx || 0);
         layer.appendChild(projectile);
-        window.setTimeout(() => projectile.remove(), 850);
+        window.setTimeout(() => projectile.remove(), (dur + delay) * 1000 + 120);
       };
 
       layer.querySelectorAll('.impact-burst').forEach((burst) => burst.remove());
-      const edgeOptions = ['left', 'top', 'right', 'bottom'];
 
       if (hazard === 'bird') {
-        [-7, 0, 7].forEach((offset, index) => {
-          const start = edgeStart('left', (index - 1) * 9);
-          addProjectile('bird', start, targetX + offset, targetY + offset * 0.28);
+        // V-formation flock of 3 realistic flapping birds entering from the left
+        const flockOffsets = [
+          { startY: -26, endX: 0, endY: 0, delay: 0.00, size: 42 },
+          { startY: -54, endX: -14, endY: -18, delay: 0.08, size: 34 },
+          { startY: 18, endX: -12, endY: 16, delay: 0.12, size: 36 }
+        ];
+        flockOffsets.forEach((b, idx) => {
+          const start = leftEdgeStart(b.startY);
+          addProjectile('bird', start, targetX + b.endX, targetY + b.endY, {
+            w: b.size,
+            h: b.size * 0.82,
+            dur: 0.72,
+            delay: b.delay,
+            idx
+          });
         });
       } else if (hazard === 'hail') {
-        for (let index = 0; index < 7; index++) {
-          const edge = edgeOptions[index % edgeOptions.length];
-          const start = edgeStart(edge, rand(-18, 18));
-          const offsetX = rand(-9, 9);
-          const offsetY = rand(-8, 8);
-          const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
-          addProjectile('hail', start, targetX, targetY, angle);
+        // Dense horizontal/angled hailstorm barrage coming from the left
+        for (let idx = 0; idx < 14; idx++) {
+          const spreadY = rand(-95, 95);
+          const start = leftEdgeStart(spreadY);
+          const endX = targetX + rand(-28, 22);
+          const endY = targetY + rand(-34, 34);
+          addProjectile('hail', start, endX, endY, {
+            w: rand(44, 62),
+            h: rand(16, 22),
+            dur: rand(0.45, 0.65),
+            delay: idx * 0.025,
+            idx
+          });
         }
       } else if (hazard === 'debris') {
-        for (let index = 0; index < 4; index++) {
-          const edge = edgeOptions[index % edgeOptions.length];
-          const start = edgeStart(edge, rand(-16, 16));
-          addProjectile('debris', start, targetX, targetY, rand(0, 360));
+        // Tumbling jagged metallic/composite shrapnel from the left
+        for (let idx = 0; idx < 6; idx++) {
+          const start = leftEdgeStart(rand(-60, 60));
+          addProjectile('debris', start, targetX + rand(-16, 14), targetY + rand(-20, 20), {
+            w: rand(24, 34),
+            h: rand(24, 34),
+            dur: rand(0.58, 0.72),
+            delay: idx * 0.04,
+            spinDur: rand(0.3, 0.55),
+            idx
+          });
         }
       } else {
-        const start = edgeStart('left', 0);
-        const angle = Math.atan2(targetY - start.y, targetX - start.x) * 180 / Math.PI;
-        addProjectile('fod', start, targetX, targetY, angle);
+        // High-velocity FOD bolt & washer + secondary micro-fragments from the left
+        const mainStart = leftEdgeStart(rand(-14, 14));
+        addProjectile('fod', mainStart, targetX, targetY, {
+          w: 42,
+          h: 26,
+          dur: 0.62,
+          delay: 0,
+          idx: 0
+        });
+        addProjectile('debris', leftEdgeStart(24), targetX - 8, targetY + 12, {
+          w: 20,
+          h: 20,
+          dur: 0.68,
+          delay: 0.06,
+          spinDur: 0.25,
+          idx: 1
+        });
       }
 
       return { x: targetX, y: targetY };
     }
 
     function applyImpactDamage(profile, hazard, impactPoint) {
-      const hazardNames = {
-        bird: 'BIRD STRIKE',
-        hail: 'HAILSTORM',
-        debris: 'DEBRIS',
-        fod: 'FOD'
+      const hazardMeta = {
+        bird: { name: 'BIRD STRIKE', loss: '62% Loss' },
+        hail: { name: 'HAILSTORM', loss: '58% Loss' },
+        debris: { name: 'DEBRIS', loss: '64% Loss' },
+        fod: { name: 'FOD', loss: '66% Loss' }
       };
-      const hazardName = hazardNames[hazard] || 'BIRD STRIKE';
+      const meta = hazardMeta[hazard] || hazardMeta.bird;
 
       playImpactThudAndCrunch();
       playMasterCaution();
@@ -2350,8 +2507,8 @@
       const alertTelemetry = document.getElementById('s1AlertTelemetry');
 
       banner.className = 's1-banner critical';
-      alertTitle.textContent = `⚠️ CRITICAL ${hazardName} IMPACT DETECTED ON ${profile.label.toUpperCase()} — STRUCTURAL INTEGRITY COMPROMISED`;
-      alertTelemetry.textContent = `DAMAGE LEVEL: SEVERE (62% Loss)  |  HAZARD: ${hazardName}  |  FBG SHIFT: +5.16 nm  |  CRACKS: 4  |  ACTION: IMMEDIATE POST-LANDING ULTRASONIC INSPECTION`;
+      alertTitle.textContent = `⚠️ CRITICAL ${meta.name} IMPACT DETECTED ON ${profile.label.toUpperCase()} — STRUCTURAL INTEGRITY COMPROMISED`;
+      alertTelemetry.textContent = `DAMAGE LEVEL: SEVERE (${meta.loss})  |  HAZARD: ${meta.name}  |  FBG SHIFT: ${profile.shift}  |  CRACKS: ${profile.cracks}  |  ACTION: IMMEDIATE POST-LANDING ULTRASONIC INSPECTION`;
       alertTelemetry.hidden = false;
 
       document.getElementById('screen1').classList.add('alert-active');
@@ -2398,8 +2555,8 @@
 
       document.getElementById('s1OverallPct').textContent = 'CRITICAL';
       document.getElementById('s1OverallPct').classList.remove('ready');
-      document.getElementById('s1OverallSub').textContent = '46%';
-      document.getElementById('s1ScannerCaption').textContent = `${hazardName} impact location highlighted: ${profile.label}. Simulated structural response is active.`;
+      document.getElementById('s1OverallSub').textContent = profile.health + '% Structural Integrity';
+      document.getElementById('s1ScannerCaption').textContent = `${meta.name} impact location highlighted: ${profile.label}. Simulated structural response is active.`;
     }
 
     function simulateBirdStrike() {
@@ -2419,8 +2576,9 @@
         impactInProgress = false;
         impactSequenceTimer = null;
         impactButton.disabled = false;
-      }, 700);
+      }, 680);
     }
+
     function updateS1StrikeBeaconVisibility(imageSrc = document.getElementById('s1PlaneImg').getAttribute('src')) {
       const activeImage = imageSrc.split('/').pop().split('?')[0];
       const beacon = document.getElementById('s1StrikeBeacon');
@@ -2686,7 +2844,6 @@
       });
     }
 
-    // Initialize Screen 2 in Phase 7/7 state as specified
     renderScreen2Health(s2FinalHealth.map(i => i.val), 'stabilizers');
 
     let s2ReplayTimer = null;
