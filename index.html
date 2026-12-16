@@ -806,26 +806,31 @@
     }
 
     /* 1. Realistic Bird Wing Flapping */
+   /* 1. Realistic Bird Wing Flapping */
     .bird-entity {
-      filter: drop-shadow(0 0 6px rgba(148, 163, 184, 0.55));
+      filter: drop-shadow(0 0 6px rgba(226, 232, 240, 0.55));
+      animation: birdBodyBob 0.24s ease-in-out infinite alternate;
     }
-    .bird-wing-top {
-      transform-origin: 20px 18px;
-      animation: wingFlapTop 0.16s ease-in-out infinite alternate;
+    .bird-wing-far {
+      transform-origin: 28px 23px;
+      animation: gullWingFlapFar 0.24s ease-in-out infinite alternate;
     }
-    .bird-wing-bottom {
-      transform-origin: 20px 20px;
-      animation: wingFlapBottom 0.16s ease-in-out infinite alternate;
+    .bird-wing-near {
+      transform-origin: 27px 24px;
+      animation: gullWingFlapNear 0.24s ease-in-out infinite alternate;
     }
-    @keyframes wingFlapTop {
-      0% { transform: scaleY(1) rotate(-4deg); }
-      100% { transform: scaleY(0.35) rotate(12deg); }
+    @keyframes gullWingFlapNear {
+      0% { transform: rotate(-28deg) scaleY(1); }
+      100% { transform: rotate(38deg) scaleY(-0.85); }
     }
-    @keyframes wingFlapBottom {
-      0% { transform: scaleY(0.4) rotate(-10deg); }
-      100% { transform: scaleY(1) rotate(6deg); }
+    @keyframes gullWingFlapFar {
+      0% { transform: rotate(-18deg) scaleY(1); }
+      100% { transform: rotate(28deg) scaleY(-0.75); }
     }
-
+    @keyframes birdBodyBob {
+      0% { transform: translateY(2px) rotate(-3deg); }
+      100% { transform: translateY(-2px) rotate(2deg); }
+    }
     /* 2. Realistic Hailstone Ice Chunks */
     .hail-entity {
       filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.9));
@@ -2242,34 +2247,50 @@
 
     /* ================= REALISTIC SVG HAZARD GENERATORS ================= */
     function getRealisticHazardSVG(hazard, idx) {
-      if (hazard === 'bird') {
-        // Realistic flying bird side/top profile with animated flapping wings (facing right -> plane)
+     if (hazard === 'bird') {
+        // Organic 3/4 side-profile seagull/hawk with arched feathered wings & full flapping stroke
         return `
-          <svg class="projectile-svg bird-entity" viewBox="0 0 44 36" aria-hidden="true">
+          <svg class="projectile-svg bird-entity" viewBox="0 0 56 48" aria-hidden="true">
             <defs>
-              <linearGradient id="birdBodyGrad${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#64748b"/>
-                <stop offset="65%" stop-color="#e2e8f0"/>
+              <linearGradient id="birdBodyGrad${idx}" x1="0%" y1="0%" x2="100%" y2="20%">
+                <stop offset="0%" stop-color="#475569"/>
+                <stop offset="55%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#ffffff"/>
+              </linearGradient>
+              <linearGradient id="wingNearGrad${idx}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="60%" stop-color="#e2e8f0"/>
                 <stop offset="100%" stop-color="#f8fafc"/>
               </linearGradient>
-              <linearGradient id="wingGrad${idx}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#334155"/>
-                <stop offset="70%" stop-color="#cbd5e1"/>
-                <stop offset="100%" stop-color="#f1f5f9"/>
-              </linearGradient>
             </defs>
-            <!-- Tail feathers -->
-            <polygon points="3,18 11,15 11,21" fill="#475569"/>
-            <!-- Back Wing -->
-            <path class="bird-wing-top" d="M18,17 C14,6 8,2 6,4 C11,9 13,14 15,17 Z" fill="url(#wingGrad${idx})" stroke="#94a3b8" stroke-width="0.6"/>
-            <!-- Streamlined Bird Torso & Head -->
-            <path d="M10,18 C14,14.5 24,14.5 31,16.5 C34,16 36.5,16.5 38,18 C36,19.8 33.5,20 30.5,19.8 C24,21.5 14,21 10,18 Z" fill="url(#birdBodyGrad${idx})"/>
-            <!-- Beak -->
-            <polygon points="37.5,17.2 43,18.2 37.5,19.2" fill="#f59e0b"/>
+
+            <!-- Far Wing (behind body) -->
+            <path class="bird-wing-far"
+              d="M27,23 C23,11 16,5 10,4 C13,8 14,11 12,12 C16,13 18,16 17,17 C20,18 22,20 23,23 Z"
+              fill="#64748b" stroke="#475569" stroke-width="0.6" stroke-linejoin="round"/>
+
+            <!-- Fanned Bird Tail Feathers -->
+            <path d="M16,25 L5,21 L7,24 L4,25 L7,27 L5,29 L16,27 Z"
+              fill="#475569" stroke="#334155" stroke-width="0.5" stroke-linejoin="round"/>
+
+            <!-- Tucked Bird Feet -->
+            <path d="M21,28 L16,30 M20,28.5 L16,31.5" stroke="#f59e0b" stroke-width="1" stroke-linecap="round"/>
+
+            <!-- Organic Curved Bird Body, Chest & Neck (Facing Right) -->
+            <path d="M15,26 C18,22 25,21 32,21.5 C35,21 37.5,18.5 40.5,18.5 C43,18.5 44.5,20 44.8,21.5 C44.5,23.5 42.5,24.5 40,25 C36,27.5 26,29.5 18,27.5 Z"
+              fill="url(#birdBodyGrad${idx})" stroke="#475569" stroke-width="0.6"/>
+
+            <!-- Hooked / Pointed Beak -->
+            <path d="M44.5,20.2 L50.5,21.6 L44.4,22.8 Z" fill="#f59e0b" stroke="#d97706" stroke-width="0.4"/>
+
             <!-- Eye -->
-            <circle cx="35.2" cy="17.6" r="0.85" fill="#0f172a"/>
-            <!-- Foreground Wing -->
-            <path class="bird-wing-bottom" d="M21,19 C17,28 11,33 9,31 C13,26 15,22 17,19 Z" fill="url(#wingGrad${idx})" stroke="#e2e8f0" stroke-width="0.7"/>
+            <circle cx="42.2" cy="20.7" r="1" fill="#0f172a"/>
+            <circle cx="42.5" cy="20.4" r="0.3" fill="#ffffff"/>
+
+            <!-- Near Wing (arched gull wing with primary feather tips) -->
+            <path class="bird-wing-near"
+              d="M28,23.5 C25,11 17,3 9,2 C12,6 13,9 10,10 C14,11 16,14 13,15 C17,16 20,19 22,24 Z"
+              fill="url(#wingNearGrad${idx})" stroke="#334155" stroke-width="0.7" stroke-linejoin="round"/>
           </svg>
         `;
       }
